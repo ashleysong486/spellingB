@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spelling Game</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e9e4d8">
@@ -122,6 +122,54 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
 @media(max-width:600px){.page{padding:18px 14px 22px 50px;background-image:linear-gradient(to right,transparent 36px,var(--red) 36px,var(--red) 38px,transparent 38px),repeating-linear-gradient(to bottom,transparent 0 37px,var(--line) 37px 38px)}
 .page::before{left:8px}.big{width:72px;height:72px}}
+
+.ti{display:none}
+@media(max-width:600px){
+  html,body{overscroll-behavior-y:none}
+  body{-webkit-tap-highlight-color:transparent}
+  button{user-select:none;-webkit-user-select:none}
+  .wrap{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(84px + env(safe-area-inset-bottom))}
+  h1{font-size:24px;margin:0 0 8px;order:0}
+  .sub{display:none}
+  .tabs{order:9;position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border:0;border-top:2px solid var(--ink);border-radius:0;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--paper)}
+  .tabs button{min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;padding:0}
+  .ti{display:block;width:22px;height:22px}
+  .modes{order:1;flex-wrap:nowrap;overflow-x:auto;margin:0 -10px 10px;padding:0 10px 2px;scrollbar-width:none}
+  .modes::-webkit-scrollbar{display:none}
+  .modes button{flex:none;font-size:14px;padding:0 12px;min-height:40px}
+  .hero{order:2;padding:6px 10px;gap:10px;margin-bottom:10px;border-radius:12px}
+  .hero svg{width:44px;height:52px}
+  .hero .rk{font-size:22px}
+  .hero .pt{font-size:13px;margin:0 0 4px}
+  .hero .ladder{display:none}
+  .page{order:3;padding:12px 10px 16px 34px;border-radius:4px 10px 10px 4px;
+    background-image:linear-gradient(to right,transparent 24px,var(--red) 24px,var(--red) 26px,transparent 26px),repeating-linear-gradient(to bottom,transparent 0 37px,var(--line) 37px 38px)}
+  .page::before{left:4px;width:14px;background-size:14px 30px;background-image:radial-gradient(circle at 7px 7px,var(--hole) 5px,transparent 6px)}
+  .top{font-size:14px}.bar{margin:6px 0 10px}
+  .clock{font-size:18px;min-width:60px;padding:3px 8px}
+  .spd{font-size:12px;margin:-4px 0 8px;gap:2px 10px}
+  .steps{margin:-2px 0 8px;font-size:13px}
+  .say{gap:8px}
+  .big{width:56px;height:56px}.big svg{width:28px;height:28px}
+  .say button:not(.big){min-height:44px;padding:0 14px}
+  .combo{font-size:20px}
+  .pw{font-size:clamp(30px,10vw,44px);margin:8px 0 0}
+  .mean{font-size:22px;margin:10px 0 2px}
+  input{font-size:30px;margin:6px 0 10px}
+  .fb{min-height:48px;margin-top:8px}
+  .end h2{font-size:30px}
+  .score{order:4;gap:12px;margin-top:10px}
+  .score strong{font-size:20px}
+  .vrow{order:5;margin:14px 0 0;font-size:13px}
+  .vrow select{font-size:14px;min-height:40px}
+  .note{order:6;margin-top:10px}
+  .stats{gap:8px}.stat{padding:8px 10px}.stat b{font-size:28px}
+  .cal .d{min-height:40px;font-size:13px}.cal .d small{font-size:10px}
+  .log{font-size:13px}.log th,.log td{padding:6px 3px}
+  .plus{right:12px;top:70px;font-size:28px}
+}
+@media(max-width:600px) and (display-mode:standalone){h1{display:none}}
 </style>
 </head>
 <body>
@@ -132,9 +180,9 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   <h1>Spelling Practice</h1>
   <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>
   <div class="tabs" id="tabs" role="tablist">
-    <button role="tab" data-t="test" class="on" aria-selected="true">Test</button>
-    <button role="tab" data-t="practice" aria-selected="false">Practice</button>
-    <button role="tab" data-t="records" aria-selected="false">Records</button>
+    <button role="tab" data-t="test" class="on" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l9-9 3 3-9 9H6z"/></svg><span>Test</span></button>
+    <button role="tab" data-t="practice" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 11h1M11 11h1M15 11h1M8 15h8"/></svg><span>Practice</span></button>
+    <button role="tab" data-t="records" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Records</span></button>
   </div>
   <div class="modes" id="modes">
     <button data-m="10" class="on">10 words</button>
@@ -520,6 +568,7 @@ updateMissBtn();
 function ready(){page.innerHTML=`<div class="end"><h2>Ready?</h2><p>Tap the speaker button to hear the word.<br>No sound? Turn off silent mode.<br>If the voice sounds robotic, pick another one in the Voice menu.</p><div class="row"><button class="main" id="begin">Start</button></div></div>`;
 $("begin").onclick=()=>start(mode);}
 ready();
+document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT"&&innerWidth<=600)setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)});
 }
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
