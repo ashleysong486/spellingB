@@ -1,0 +1,60 @@
+# Spelling Game word list
+# 한 줄에 단어 하나:  단어 | 뜻
+# 뜻은 비워도 돼요. 예) carve |
+# 맨 앞에 * 를 붙이면 Practice 탭에서는 빠지고 Test 탭에만 나와요.
+# # 으로 시작하는 줄은 메모예요(게임에 안 나와요).
+
+*architecture | the art of designing buildings
+*burglar | a person who breaks into a house to steal things
+*defeat | to win against someone in a fight or game
+*develop | to grow or change into something bigger or better
+*priceless | worth so much that no price is high enough
+*scattered | spread out all over the place
+*suspicious | feeling that something is wrong or someone is lying
+*treaty | a written promise between countries
+*achievement | something good you worked hard to do
+*excitedly | in a very happy and excited way
+marinate | to soak food in a sauce before cooking it
+thyme | a small green plant used to add flavor to food
+diverse | made of many different kinds
+estimate | to make a smart guess about a number
+marine biologist | a scientist who studies animals and plants in the sea
+thrive | to grow strong and healthy
+vulnerable | easy to hurt or attack
+description | words that tell what something is like
+advantage | something that helps you do better than others
+antibiotic | a medicine that kills bad germs
+epidemic | when a sickness spreads to many people very fast
+metallic | looking, feeling, or sounding like metal
+throttle | the part that controls how fast an engine goes
+versatile | able to do many different things
+execute | to carry out a plan
+hostile | very unfriendly and angry
+immediately | right now, with no waiting
+investigate | to look closely to find out the truth
+ruthless | mean and cruel, with no kindness at all
+sturdy | strong and hard to break
+terraced | built like big steps on the side of a hill
+warlike | ready and wanting to fight
+clerk | a person who works in a store or an office
+ingredient | one of the foods you mix to make a dish
+society | all the people who live together in a place
+warehouse | a very big building where things are stored
+essential | very important; you really need it
+inequality | when things are not fair or not equal
+mourn | to feel very sad because someone has died
+various | many different kinds
+obviously | in a way that is easy to see or understand
+investigator | a person whose job is to find out the truth
+contagious | able to spread from one person to another
+disease | a sickness
+in a blur | so fast that it is hard to see clearly
+schedule | a plan that shows when things will happen
+virus | a tiny germ that can make you sick
+worship | to show deep love and respect, often to God
+vaccine | a shot that helps your body fight a sickness
+symptom | a sign that you are sick, like a cough or a fever
+address | the number and street name of the place where you live
+apologize | to say you are sorry
+carve | to cut a shape out of wood, stone, or food
+current | happening now; also the flow of water or air

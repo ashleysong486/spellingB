@@ -201,14 +201,28 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
     <span><strong id="sStreak">0</strong>in a row</span>
     <span><strong id="sAvg">–</strong>sec per word</span>
   </div>
-  <p class="note">54 words from your word lists. Practice uses 44 of them (the first 10 words you already know are left out).</p>
+  <p class="note"></p>
 </div>
 
 <script>
 {
-const WORDS=[["architecture","the art of designing buildings"],["burglar","a person who breaks into a house to steal things"],["defeat","to win against someone in a fight or game"],["develop","to grow or change into something bigger or better"],["priceless","worth so much that no price is high enough"],["scattered","spread out all over the place"],["suspicious","feeling that something is wrong or someone is lying"],["treaty","a written promise between countries"],["achievement","something good you worked hard to do"],["excitedly","in a very happy and excited way"],["marinate","to soak food in a sauce before cooking it"],["thyme","a small green plant used to add flavor to food"],["diverse","made of many different kinds"],["estimate","to make a smart guess about a number"],["marine biologist","a scientist who studies animals and plants in the sea"],["thrive","to grow strong and healthy"],["vulnerable","easy to hurt or attack"],["description","words that tell what something is like"],["advantage","something that helps you do better than others"],["antibiotic","a medicine that kills bad germs"],["epidemic","when a sickness spreads to many people very fast"],["metallic","looking, feeling, or sounding like metal"],["throttle","the part that controls how fast an engine goes"],["versatile","able to do many different things"],["execute","to carry out a plan"],["hostile","very unfriendly and angry"],["immediately","right now, with no waiting"],["investigate","to look closely to find out the truth"],["ruthless","mean and cruel, with no kindness at all"],["sturdy","strong and hard to break"],["terraced","built like big steps on the side of a hill"],["warlike","ready and wanting to fight"],["clerk","a person who works in a store or an office"],["ingredient","one of the foods you mix to make a dish"],["society","all the people who live together in a place"],["warehouse","a very big building where things are stored"],["essential","very important; you really need it"],["inequality","when things are not fair or not equal"],["mourn","to feel very sad because someone has died"],["various","many different kinds"],["obviously","in a way that is easy to see or understand"],["investigator","a person whose job is to find out the truth"],["contagious","able to spread from one person to another"],["disease","a sickness"],["in a blur","so fast that it is hard to see clearly"],["schedule","a plan that shows when things will happen"],["virus","a tiny germ that can make you sick"],["worship","to show deep love and respect, often to God"],["vaccine","a shot that helps your body fight a sickness"],["symptom","a sign that you are sick, like a cough or a fever"],["address","the number and street name of the place where you live"],["apologize","to say you are sorry"],["carve","to cut a shape out of wood, stone, or food"],["current","happening now; also the flow of water or air"]];
-const SKIP_PRACTICE=["architecture","burglar","defeat","develop","priceless","scattered","suspicious","treaty","achievement","excitedly"];
-const PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));
+let WORDS=[["architecture","the art of designing buildings"],["burglar","a person who breaks into a house to steal things"],["defeat","to win against someone in a fight or game"],["develop","to grow or change into something bigger or better"],["priceless","worth so much that no price is high enough"],["scattered","spread out all over the place"],["suspicious","feeling that something is wrong or someone is lying"],["treaty","a written promise between countries"],["achievement","something good you worked hard to do"],["excitedly","in a very happy and excited way"],["marinate","to soak food in a sauce before cooking it"],["thyme","a small green plant used to add flavor to food"],["diverse","made of many different kinds"],["estimate","to make a smart guess about a number"],["marine biologist","a scientist who studies animals and plants in the sea"],["thrive","to grow strong and healthy"],["vulnerable","easy to hurt or attack"],["description","words that tell what something is like"],["advantage","something that helps you do better than others"],["antibiotic","a medicine that kills bad germs"],["epidemic","when a sickness spreads to many people very fast"],["metallic","looking, feeling, or sounding like metal"],["throttle","the part that controls how fast an engine goes"],["versatile","able to do many different things"],["execute","to carry out a plan"],["hostile","very unfriendly and angry"],["immediately","right now, with no waiting"],["investigate","to look closely to find out the truth"],["ruthless","mean and cruel, with no kindness at all"],["sturdy","strong and hard to break"],["terraced","built like big steps on the side of a hill"],["warlike","ready and wanting to fight"],["clerk","a person who works in a store or an office"],["ingredient","one of the foods you mix to make a dish"],["society","all the people who live together in a place"],["warehouse","a very big building where things are stored"],["essential","very important; you really need it"],["inequality","when things are not fair or not equal"],["mourn","to feel very sad because someone has died"],["various","many different kinds"],["obviously","in a way that is easy to see or understand"],["investigator","a person whose job is to find out the truth"],["contagious","able to spread from one person to another"],["disease","a sickness"],["in a blur","so fast that it is hard to see clearly"],["schedule","a plan that shows when things will happen"],["virus","a tiny germ that can make you sick"],["worship","to show deep love and respect, often to God"],["vaccine","a shot that helps your body fight a sickness"],["symptom","a sign that you are sick, like a cough or a fever"],["address","the number and street name of the place where you live"],["apologize","to say you are sorry"],["carve","to cut a shape out of wood, stone, or food"],["current","happening now; also the flow of water or air"]];
+let SKIP_PRACTICE=["architecture","burglar","defeat","develop","priceless","scattered","suspicious","treaty","achievement","excitedly"];
+let PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));
+function parseWords(t){
+  const W=[],S=[];
+  for(let line of t.split(/\r?\n/)){
+    line=line.trim();if(!line||line.startsWith("#"))continue;
+    let skip=false;if(line.startsWith("*")){skip=true;line=line.slice(1).trim()}
+    const i=line.indexOf("|");const w=(i<0?line:line.slice(0,i)).trim().toLowerCase().replace(/\s+/g," ");const d=i<0?"":line.slice(i+1).trim();
+    if(!w||W.some(x=>x[0]===w))continue;W.push([w,d]);if(skip)S.push(w);
+  }
+  return [W,S];
+}
+function applyCounts(){
+  const a=document.querySelector('#modes button[data-m="all"]');if(a)a.textContent=`All ${WORDS.length} words`;
+  const n=document.querySelector(".note");if(n)n.textContent=`${WORDS.length} words in the list. Practice uses ${PWORDS.length} of them.`;
+}
 const $=id=>document.getElementById(id);
 const page=$("page");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -356,7 +370,7 @@ function finish(){
     <p>Total time: <strong>${fmt(gameSec)}</strong>${avg!=null?` · Average: <strong>${avg.toFixed(1)}s</strong> per word`:""}${newBest?`<span class="rec">New best average!</span>`:""}
     ${mode!=="miss"&&bestAvg[mode]!=null?`<br><span style="font-size:15px;color:var(--soft)">Best average for this mode: ${bestAvg[mode].toFixed(1)}s</span>`:""}
     ${fast?`<br><span style="font-size:15px;color:var(--soft)">Fastest word: ${esc(fast[0])} (${fast[1].toFixed(1)}s)</span>`:""}</p>
-    ${missed.length?`<p style="margin-bottom:0">Words to practice</p><ul class="list">${missed.map(w=>`<li>${esc(w)}<small>${esc(WORDS.find(x=>x[0]===w)[1])}</small></li>`).join("")}</ul>`:`<p>You did not miss any words!</p>`}
+    ${missed.length?`<p style="margin-bottom:0">Words to practice</p><ul class="list">${missed.map(w=>`<li>${esc(w)}<small>${esc((WORDS.find(x=>x[0]===w)||["",""])[1])}</small></li>`).join("")}</ul>`:`<p>You did not miss any words!</p>`}
     <div class="row">
       ${missed.length?`<button class="main" id="again">Practice missed words</button>`:""}
       <button id="restart">${missed.length?"Start a new game":"Play again"}</button>
@@ -483,7 +497,7 @@ function setTab(t){
   document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
   $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"?"none":"";if(t!=="test")renderHero();
   document.querySelector(".vrow").style.display=t==="records"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";
-  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="records"?"See how many days you practiced and how you are getting faster.":"Type each word two times: first by looking, then from memory. All 44 practice words, mixed up!";
+  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
   if(t==="test")ready();else if(t==="records"){calM=null;records()}else pready();
 }
 function pready(){
@@ -567,7 +581,11 @@ $("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b&
 updateMissBtn();
 function ready(){page.innerHTML=`<div class="end"><h2>Ready?</h2><p>Tap the speaker button to hear the word.<br>No sound? Turn off silent mode.<br>If the voice sounds robotic, pick another one in the Voice menu.</p><div class="row"><button class="main" id="begin">Start</button></div></div>`;
 $("begin").onclick=()=>start(mode);}
-ready();
+ready();applyCounts();
+fetch("words.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+  const [W,S]=parseWords(t);if(W.length<1)return;
+  WORDS=W;SKIP_PRACTICE=S;PWORDS=WORDS.filter(w=>!S.includes(w[0]));if(!PWORDS.length)PWORDS=WORDS.slice();applyCounts();
+}).catch(()=>{});
 document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT"&&innerWidth<=600)setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)});
 }
 </script>
