@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelling Game</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e9e4d8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 친근하고 차분한 받아쓰기 시간, 아이가 혼자 해도 되는 톤
+IDEA: 사진 속 그 공책 한 장 — 줄 노트, 빨간 여백선, 스프링 구멍
+PICTURE: 노트 페이지 카드 자체가 게임판 (듣기 버튼, 뜻, 쓰는 줄)
+COLOUR and TYPE: 종이 흰색, 연필 회색, 빨간 여백선, 형광펜 노랑 / Patrick Hand + Gaegu
+LAYOUT: 위 작은 제목과 모드, 가운데 노트 카드, 아래 점수 줄
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e4d8,#141a26);--paper:light-dark(#fffdf7,#1e2636);--ink:light-dark(#2b2e35,#e8e6df);
+--soft:light-dark(#6b6f78,#a3a9b6);--line:light-dark(#b9cbe3,#34425c);--red:light-dark(#d6453d,#ff6b62);
+--hi:light-dark(#ffe86b,#8a7a1f);--ok:light-dark(#2f8a4e,#5fd28a);--hole:light-dark(#e9e4d8,#141a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 48px}
+h1{font:700 clamp(32px,7vw,46px)/1.05 Gaegu,cursive;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px;font-size:15px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.on{background:var(--ink);color:var(--paper)}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.vrow{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:15px;color:var(--soft)}
+select{font:16px Nunito,sans-serif;min-height:44px;flex:1;max-width:420px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:0 10px}
+.tabs{display:inline-flex;border:2px solid var(--ink);border-radius:14px;padding:3px;gap:3px;margin-bottom:14px;background:var(--paper)}
+.tabs button{border:0;border-radius:10px;min-width:96px;font-weight:700;padding:0 12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 18px}
+.stat{border:2px solid var(--ink);border-radius:14px;padding:10px 12px;background:var(--paper)}
+.stat b{display:block;font:700 34px/1 Gaegu,cursive}
+.stat span{font-size:14px;color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:8px 0 18px}
+.cal .dh{font-size:12px;color:var(--soft)}
+.cal .d{border-radius:10px;min-height:44px;padding:4px 0;font-size:14px;background:var(--paper);border:1px solid var(--line)}
+.cal .d.on{background:var(--hi);border:2px solid var(--ink);font-weight:700}
+.cal .d small{display:block;font-size:11px;color:var(--soft)}
+.cal .d.today{outline:2px solid var(--red)}
+.calnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calnav h3{font:700 26px Gaegu,cursive;margin:0}
+.log{width:100%;border-collapse:collapse;font-size:15px}
+.log th,.log td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.log td.n,.log th.n{text-align:right;white-space:nowrap}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pw{font:clamp(36px,9vw,54px)/1.15 "Patrick Hand",cursive;letter-spacing:.05em;margin:14px 0 2px;word-break:break-word}
+.pw span{transition:color .1s}.pw .g{color:var(--ok)}.pw .x{color:var(--red);background:var(--hi);border-radius:4px}.pw .n{color:var(--ink)}
+.pw.done{animation:pop .35s ease}
+.pw.peek span{color:var(--soft)}
+.steps{display:flex;gap:8px;margin:-6px 0 12px;font-size:14px}
+.steps span{white-space:nowrap;border:2px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--soft)}
+.steps span.cur{border-color:var(--ink);background:var(--hi);color:var(--ink);font-weight:700}
+.steps span.dn{text-decoration:line-through}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.banner{position:fixed;left:50%;top:28%;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:51;pointer-events:none;
+font:700 clamp(32px,9vw,72px)/1 Gaegu,cursive;color:var(--red);text-shadow:3px 3px 0 var(--hi),-2px -2px 0 var(--paper);white-space:nowrap;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hero{display:flex;align-items:center;gap:14px;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:10px 16px;margin-bottom:14px}
+.hero svg{width:84px;height:100px;flex:none}
+.hero .rk{font:700 30px/1 Gaegu,cursive}
+.hero .pt{font-size:15px;color:var(--soft);margin:2px 0 6px}
+.hero .bar{margin:0;height:10px}.hero .bar i{background:#e0a800}
+.hero .info{flex:1}
+.ladder{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--soft);margin-top:6px}
+.ladder b{color:var(--ink)}
+.combo{font:700 26px/1 Gaegu,cursive;color:#e0a800;margin-left:auto;text-shadow:1px 1px 0 var(--ink)}
+.combo.pop{animation:pop .35s ease}
+.spd{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--soft);margin:-8px 0 12px}
+.spd strong{color:var(--ink)}
+.plus{position:absolute;right:22px;top:110px;font:700 34px Gaegu,cursive;color:#e0a800;animation:up .9s ease forwards;pointer-events:none}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-50px)}}
+.evo{position:fixed;inset:0;z-index:49;display:grid;place-items:center;background:rgba(10,12,20,.55);padding:16px}
+.evo[hidden]{display:none}
+.evo .card{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:24px;text-align:center;max-width:380px;width:100%}
+.evo h2{font:700 40px/1.05 Gaegu,cursive;margin:0 0 6px;color:var(--red)}
+.evo svg{width:150px;height:180px;animation:pop .6s ease}
+.page{position:relative;background:var(--paper);border-radius:6px 14px 14px 6px;padding:22px 22px 26px 64px;
+box-shadow:0 1px 0 rgba(0,0,0,.05),0 14px 30px -12px rgba(0,0,0,.35);
+background-image:linear-gradient(to right,transparent 46px,var(--red) 46px,var(--red) 48px,transparent 48px),
+repeating-linear-gradient(to bottom,transparent 0 37px,var(--line) 37px 38px);background-position:0 0,0 14px}
+.page::before{content:"";position:absolute;left:12px;top:18px;bottom:18px;width:18px;
+background:radial-gradient(circle at 9px 9px,var(--hole) 7px,transparent 8px) 0 0/18px 34px repeat-y}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--soft)}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.say{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{width:84px;height:84px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--hi);border-color:var(--ink)}
+.big svg{width:40px;height:40px}
+.mean{font:700 clamp(24px,5vw,30px)/1.2 Gaegu,cursive;margin:16px 0 4px}
+.mean.hide{filter:blur(7px);user-select:none}
+.hint{min-height:28px;font:22px/1.3 "Patrick Hand",cursive;letter-spacing:.18em;color:var(--soft)}
+input{width:100%;font:clamp(30px,7vw,40px)/1.2 "Patrick Hand",cursive;color:var(--ink);background:transparent;border:0;
+border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-radius:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.fb{min-height:64px;margin-top:14px;font-size:17px}
+.fb .w{font:30px/1.2 "Patrick Hand",cursive;letter-spacing:.04em}
+.fb .w b{color:var(--red);background:var(--hi);border-radius:4px;padding:0 1px;font-weight:400}
+.good{color:var(--ok);font:700 26px/1.2 Gaegu,cursive}
+.bad{color:var(--red);font:700 26px/1.2 Gaegu,cursive}
+.score{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:15px;color:var(--soft)}
+.clock{font:700 22px/1 "Patrick Hand",cursive;color:var(--ink);background:var(--hi);border-radius:8px;padding:4px 10px;min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.rec{display:inline-block;margin-left:8px;font:700 18px Gaegu,cursive;color:var(--red)}
+.score strong{font:700 24px Gaegu,cursive;color:var(--ink);margin-right:4px}
+.end h2{font:700 38px/1.1 Gaegu,cursive;margin:4px 0 6px}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px;padding:0;list-style:none}
+.list li{background:var(--hi);color:var(--ink);border-radius:8px;padding:2px 10px;font:22px "Patrick Hand",cursive}
+.list li small{font:13px Nunito,sans-serif;color:var(--soft);margin-left:6px}
+.note{font-size:13px;color:var(--soft);margin-top:20px}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.page{padding:18px 14px 22px 50px;background-image:linear-gradient(to right,transparent 36px,var(--red) 36px,var(--red) 38px,transparent 38px),repeating-linear-gradient(to bottom,transparent 0 37px,var(--line) 37px 38px)}
+.page::before{left:8px}.big{width:72px;height:72px}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="banner" class="banner" aria-live="polite"></div>
+<div id="evo" class="evo" hidden></div>
+<div class="wrap">
+  <h1>Spelling Practice</h1>
+  <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>
+  <div class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-t="test" class="on" aria-selected="true">Test</button>
+    <button role="tab" data-t="practice" aria-selected="false">Practice</button>
+    <button role="tab" data-t="records" aria-selected="false">Records</button>
+  </div>
+  <div class="modes" id="modes">
+    <button data-m="10" class="on">10 words</button>
+    <button data-m="20">20 words</button>
+    <button data-m="all">All 54 words</button>
+    <button data-m="miss" id="missBtn">Words I missed</button>
+  </div>
+
+  <div class="hero" id="hero" style="display:none"></div>
+  <label class="vrow" for="voice">Voice <select id="voice" aria-label="Choose a voice"></select></label>
+  <div class="page" id="page"></div>
+
+  <div class="score" id="scoreRow">
+    <span><strong id="sOk">0</strong>right</span>
+    <span><strong id="sBad">0</strong>wrong</span>
+    <span><strong id="sStreak">0</strong>in a row</span>
+    <span><strong id="sAvg">–</strong>sec per word</span>
+  </div>
+  <p class="note">54 words from your word lists. Practice uses 44 of them (the first 10 words you already know are left out).</p>
+</div>
+
+<script>
+{
+const WORDS=[["architecture","the art of designing buildings"],["burglar","a person who breaks into a house to steal things"],["defeat","to win against someone in a fight or game"],["develop","to grow or change into something bigger or better"],["priceless","worth so much that no price is high enough"],["scattered","spread out all over the place"],["suspicious","feeling that something is wrong or someone is lying"],["treaty","a written promise between countries"],["achievement","something good you worked hard to do"],["excitedly","in a very happy and excited way"],["marinate","to soak food in a sauce before cooking it"],["thyme","a small green plant used to add flavor to food"],["diverse","made of many different kinds"],["estimate","to make a smart guess about a number"],["marine biologist","a scientist who studies animals and plants in the sea"],["thrive","to grow strong and healthy"],["vulnerable","easy to hurt or attack"],["description","words that tell what something is like"],["advantage","something that helps you do better than others"],["antibiotic","a medicine that kills bad germs"],["epidemic","when a sickness spreads to many people very fast"],["metallic","looking, feeling, or sounding like metal"],["throttle","the part that controls how fast an engine goes"],["versatile","able to do many different things"],["execute","to carry out a plan"],["hostile","very unfriendly and angry"],["immediately","right now, with no waiting"],["investigate","to look closely to find out the truth"],["ruthless","mean and cruel, with no kindness at all"],["sturdy","strong and hard to break"],["terraced","built like big steps on the side of a hill"],["warlike","ready and wanting to fight"],["clerk","a person who works in a store or an office"],["ingredient","one of the foods you mix to make a dish"],["society","all the people who live together in a place"],["warehouse","a very big building where things are stored"],["essential","very important; you really need it"],["inequality","when things are not fair or not equal"],["mourn","to feel very sad because someone has died"],["various","many different kinds"],["obviously","in a way that is easy to see or understand"],["investigator","a person whose job is to find out the truth"],["contagious","able to spread from one person to another"],["disease","a sickness"],["in a blur","so fast that it is hard to see clearly"],["schedule","a plan that shows when things will happen"],["virus","a tiny germ that can make you sick"],["worship","to show deep love and respect, often to God"],["vaccine","a shot that helps your body fight a sickness"],["symptom","a sign that you are sick, like a cough or a fever"],["address","the number and street name of the place where you live"],["apologize","to say you are sorry"],["carve","to cut a shape out of wood, stone, or food"],["current","happening now; also the flow of water or air"]];
+const SKIP_PRACTICE=["architecture","burglar","defeat","develop","priceless","scattered","suspicious","treaty","achievement","excitedly"];
+const PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));
+const $=id=>document.getElementById(id);
+const page=$("page");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let t0=0,tick=null,gameStart=0,times=[];
+let mode="10",queue=[],total=0,done=0,cur=null,ok=0,bad=0,streak=0,missed=[],hintLv=0,showMean=true,answered=false,tries=0;
+const norm=s=>s.toLowerCase().trim().replace(/\s+/g," ");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let voice=null,voices=[];
+const BAD=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i;
+const rank=v=>{let s=0;if(/en[-_]US/i.test(v.lang))s+=4;else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(v.lang))s+=2;else s+=1;
+  if(/Premium|Enhanced|Neural|Natural|Online/i.test(v.name))s+=6;
+  if(/Google US English/i.test(v.name))s+=5;
+  if(/Samantha|Ava|Allison|Aria|Jenny|Zoe|Evan|Nathan|Susan|Joelle|Nicky|Tom|Guy|Michelle/i.test(v.name))s+=3;
+  if(BAD.test(v.name))s-=20;if(!v.localService)s+=1;return s};
+const pickVoice=()=>{
+  if(!("speechSynthesis" in window))return;
+  voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!BAD.test(v.name)).sort((a,b)=>rank(b)-rank(a));
+  const saved=store.get("spell_voice","");
+  voice=voices.find(v=>v.name===saved)||voices[0]||null;
+  const sel=$("voice");if(!sel)return;
+  sel.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join(""):"<option>Default voice</option>";
+  if(voice)sel.value=voice.name;
+};
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,600)}
+$("voice").addEventListener("change",e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set("spell_voice",voice?voice.name:"");if(cur)speak(.95);else{const u=new SpeechSynthesisUtterance("Hello! Let's practice spelling.");u.lang="en-US";if(voice)u.voice=voice;try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}});
+function speak(rate){
+  if(!cur)return;
+  try{
+    if(!("speechSynthesis" in window))throw 0;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(cur[0]);u.lang=voice?voice.lang:"en-US";u.rate=rate;u.pitch=1;if(voice)u.voice=voice;speechSynthesis.speak(u);
+  }catch(e){const f=$("fb");if(f)f.textContent="No sound on this device. Read the meaning and try to spell it."}
+}
+
+function updateMissBtn(){const m=store.get("spell_missed",[]);$("missBtn").disabled=!m.length;$("missBtn").textContent=m.length?`Words I missed (${m.length})`:"Words I missed"}
+function score(){$("sOk").textContent=ok;$("sBad").textContent=bad;$("sStreak").textContent=streak;$("sAvg").textContent=times.length?(times.reduce((a,b)=>a+b[1],0)/times.length).toFixed(1):"–"}
+const now=()=>performance.now();
+function stopClock(){clearInterval(tick);tick=null;return (now()-t0)/1000}
+function startClock(){clearInterval(tick);t0=now();tick=setInterval(()=>{const c=$("clock");if(c)c.textContent=((now()-t0)/1000).toFixed(1)+"s"},100)}
+
+function start(m){
+  mode=m;
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  let pool=WORDS;
+  if(m==="miss"){const ms=store.get("spell_missed",[]);pool=WORDS.filter(w=>ms.includes(w[0]))}
+  pool=shuffle(pool);
+  if(m==="10"||m==="20")pool=pool.slice(0,+m);
+  queue=pool;total=pool.length;done=0;ok=0;bad=0;streak=0;missed=[];times=[];gameStart=now();score();next();
+}
+
+function next(){
+  if(!queue.length)return finish();
+  cur=queue.shift();hintLv=0;answered=false;tries=0;
+  page.innerHTML=`
+  <div class="top"><span>${done+1} / ${total}</span><span class="clock" id="clock" aria-label="Timer">0.0s</span><button id="tgl" style="min-height:36px;padding:0 12px;font-size:14px">${showMean?"Hide meaning":"Show meaning"}</button></div>
+  <div class="bar"><i style="width:${done/total*100}%"></i></div>
+  <div class="say">
+    <button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    <button id="slow">Say it slowly</button>
+    <button id="hint">Hint</button>
+  </div>
+  <div class="mean ${showMean?"":"hide"}" id="mean">${esc(cur[1])}</div>
+  <div class="hint" id="hintTxt"></div>
+  <form id="f" autocomplete="off">
+    <input id="ans" aria-label="Type the spelling" placeholder="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+    <div class="row"><button class="main" id="go" type="submit">Check</button><button type="button" id="skip">I don't know</button></div>
+  </form>
+  <div class="fb" id="fb"></div>`;
+  $("play").onclick=()=>speak(.95);
+  $("slow").onclick=()=>speak(.7);
+  $("hint").onclick=hint;
+  $("tgl").onclick=()=>{showMean=!showMean;$("mean").classList.toggle("hide",!showMean);$("tgl").textContent=showMean?"Hide meaning":"Show meaning"};
+  $("skip").onclick=()=>{if(answered)return;tries=2;check(true)};
+  $("f").onsubmit=e=>{e.preventDefault();answered?next():check(false)};
+  $("ans").focus();
+  startClock();
+  setTimeout(()=>speak(.95),250);
+}
+
+function hint(){
+  hintLv=Math.min(hintLv+1,3);
+  const w=cur[0];let s;
+  if(hintLv===1)s=w.split("").map(c=>c===" "?"  ":"_").join(" ")+`  (${w.replace(/ /g,"").length} letters)`;
+  else if(hintLv===2)s=w.split("").map((c,i)=>c===" "?"  ":i===0?c:"_").join(" ");
+  else s=w.split("").map((c,i)=>c===" "?"  ":(i===0||i===w.length-1||"aeiou".includes(c))?c:"_").join(" ");
+  $("hintTxt").textContent=s;
+}
+
+function marked(correct,typed){
+  return correct.split("").map((c,i)=>typed[i]===c?esc(c):`<b>${esc(c)}</b>`).join("");
+}
+
+function check(giveUp){
+  const typed=norm($("ans").value),w=cur[0];
+  if(!giveUp&&!typed){$("fb").textContent="Type the word first.";return}
+  const fb=$("fb");
+  if(!giveUp&&typed===w){
+    answered=true;
+    const dt=stopClock();let rec="";
+    if(tries===0){
+      ok++;streak++;times.push([w,dt]);
+      const best=store.get("spell_best",{});
+      if(best[w]==null||dt<best[w]){rec=best[w]==null?"":`<span class="rec">New record!</span>`;best[w]=+dt.toFixed(1);store.set("spell_best",best)}
+      else rec=`<span style="font-size:14px;color:var(--soft);margin-left:8px">Your best: ${best[w].toFixed(1)}s</span>`;
+    }else{streak=0}
+    done++;score();
+    fb.innerHTML=`<div class="good pop">${tries===0?(streak>=3?`Correct! ${streak} in a row!`:"Correct!"):"You got it this time!"}</div><div class="w">${esc(w)} <span style="font-size:22px">· ${dt.toFixed(1)}s</span>${rec}</div>`;
+    $("go").textContent="Next word";$("ans").readOnly=true;$("go").focus();
+    return;
+  }
+  tries++;
+  if(tries===1&&!giveUp){
+    fb.innerHTML=`<div class="bad">So close! Try one more time.</div>`;
+    $("ans").select();speak(.8);return;
+  }
+  answered=true;stopClock();bad++;streak=0;score();
+  if(!missed.includes(w))missed.push(w);
+  queue.push(cur);total++;
+  fb.innerHTML=`<div class="bad">The answer is</div><div class="w">${marked(w,typed)}</div><div style="font-size:14px;color:var(--soft)">${typed?`You wrote: ${esc(typed)} · `:""}Look at the yellow letters. This word will come back later.</div>`;
+  $("go").textContent="Next word";$("ans").readOnly=true;$("go").focus();
+  done++;
+}
+
+function finish(){
+  cur=null;stopClock();
+  const gameSec=(now()-gameStart)/1000;
+  const avg=times.length?times.reduce((a,b)=>a+b[1],0)/times.length:null;
+  const fast=times.slice().sort((a,b)=>a[1]-b[1])[0];
+  const bestAvg=store.get("spell_bestavg",{});let newBest=false;
+  if(avg!=null&&mode!=="miss"&&(bestAvg[mode]==null||avg<bestAvg[mode])){newBest=bestAvg[mode]!=null;bestAvg[mode]=+avg.toFixed(1);store.set("spell_bestavg",bestAvg)}
+  const fmt=s=>s>=60?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${s.toFixed(1)}s`;
+  const prev=store.get("spell_missed",[]);
+  let keep;
+  if(mode==="miss")keep=missed.slice();
+  else keep=[...new Set([...prev,...missed])];
+  store.set("spell_missed",keep);updateMissBtn();
+  const firstTry=ok,words=total-missed.length;
+  const uniq=total-(bad);
+  page.innerHTML=`<div class="end">
+    <div class="bar"><i style="width:100%"></i></div>
+    <h2>${missed.length?"Good job!":"Perfect!"}</h2>
+    <p>Right on the first try: <strong>${ok}</strong> out of <strong>${uniq}</strong></p>
+    <p>Total time: <strong>${fmt(gameSec)}</strong>${avg!=null?` · Average: <strong>${avg.toFixed(1)}s</strong> per word`:""}${newBest?`<span class="rec">New best average!</span>`:""}
+    ${mode!=="miss"&&bestAvg[mode]!=null?`<br><span style="font-size:15px;color:var(--soft)">Best average for this mode: ${bestAvg[mode].toFixed(1)}s</span>`:""}
+    ${fast?`<br><span style="font-size:15px;color:var(--soft)">Fastest word: ${esc(fast[0])} (${fast[1].toFixed(1)}s)</span>`:""}</p>
+    ${missed.length?`<p style="margin-bottom:0">Words to practice</p><ul class="list">${missed.map(w=>`<li>${esc(w)}<small>${esc(WORDS.find(x=>x[0]===w)[1])}</small></li>`).join("")}</ul>`:`<p>You did not miss any words!</p>`}
+    <div class="row">
+      ${missed.length?`<button class="main" id="again">Practice missed words</button>`:""}
+      <button id="restart">${missed.length?"Start a new game":"Play again"}</button>
+    </div></div>`;
+  if(missed.length)$("again").onclick=()=>start("miss");
+  $("restart").onclick=()=>start(mode==="miss"?"10":mode);
+}
+
+const RANKS=[["Slave",0],["Servant",30],["Farmer",70],["Merchant",120],["Knight",180],["Lord",250],["Prince",330],["King",420]];
+let pts=store.get("spell_pts",0),pwt=0,ac=null,pEarned=0,combo=0,maxCombo=0,pchars=0,ptime=0;
+const rankOf=p=>{let r=0;RANKS.forEach((x,i)=>{if(p>=x[1])r=i});return r};
+function heroSVG(r){
+  const skin="#f2c9a0",hair="#4a2f1d";
+  const tun=["#9b8467","#7d8c99","#5d8a3a","#7a4fa0","#b8c0c8","#23407a","#f4f1ea","#8c1c2e"][r];
+  let back="",front="",head="",feet=r===0?skin:(r===4?"#8d96a0":"#5a3a22");
+  if(r>=5)back=`<path d="M28 58 Q50 50 72 58 L80 112 L20 112 Z" fill="${r===5?"#b3261e":r===6?"#2f6fd0":"#c1121f"}"/>`+(r===7?`<path d="M20 112 L80 112 L79 104 L21 104Z" fill="#fff"/><circle cx="30" cy="108" r="1.4" fill="#222"/><circle cx="50" cy="108" r="1.4" fill="#222"/><circle cx="70" cy="108" r="1.4" fill="#222"/>`:"");
+  const hairP=`<path d="M32 38 Q34 18 50 18 Q66 18 68 38 Q62 28 50 29 Q38 28 32 38Z" fill="${hair}"/>`;
+  if(r===0)head=`<path d="M31 38 L34 22 L40 30 L44 17 L50 27 L56 16 L60 28 L66 21 L69 38 Q60 29 50 30 Q40 29 31 38Z" fill="${hair}"/>`;
+  else if(r===2)head=hairP+`<ellipse cx="50" cy="25" rx="30" ry="6" fill="#e8c35a"/><path d="M37 25 Q38 10 50 10 Q62 10 63 25Z" fill="#e8c35a"/><rect x="37" y="20" width="26" height="4" fill="#b5452b"/>`;
+  else if(r===3)head=hairP+`<path d="M35 26 Q50 12 65 26Z" fill="#4b2a6b"/>`;
+  else if(r===4)head=`<path d="M30 44 Q30 18 50 18 Q70 18 70 44 L70 50 L30 50Z" fill="#a6aeb7" stroke="#6d757e" stroke-width="2"/><rect x="36" y="34" width="28" height="5" rx="2" fill="#2b2e35"/><path d="M50 18 Q56 8 64 10" stroke="#c1121f" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  else if(r===5)head=hairP+`<path d="M33 27 Q50 16 67 27 L65 22 Q50 12 35 22Z" fill="#23407a"/><path d="M60 20 Q72 8 76 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  else if(r===6)head=hairP+`<path d="M38 24 L38 14 L44 19 L50 11 L56 19 L62 14 L62 24Z" fill="#f2b705" stroke="#b07d00" stroke-width="1.2"/>`;
+  else if(r===7)head=hairP+`<path d="M33 25 L32 6 L41 14 L50 2 L59 14 L68 6 L67 25Z" fill="#f2b705" stroke="#b07d00" stroke-width="1.5"/><circle cx="50" cy="16" r="3" fill="#c1121f"/><circle cx="40" cy="19" r="2.2" fill="#2f6fd0"/><circle cx="60" cy="19" r="2.2" fill="#2a9d5c"/>`;
+  else head=hairP;
+  if(r===0)front=`<rect x="40" y="76" width="8" height="7" fill="#7f6a50"/><rect x="55" y="90" width="7" height="6" fill="#b29a7a"/><rect x="34" y="82" width="32" height="3" fill="#6b5a40"/>`;
+  if(r===1)front=`<rect x="39" y="66" width="22" height="30" rx="3" fill="#fff"/>`;
+  if(r===3)front=`<circle cx="70" cy="88" r="7" fill="#e0a800" stroke="#9a7300" stroke-width="1.5"/><text x="70" y="91" font-size="8" text-anchor="middle" fill="#6b4f00" font-family="sans-serif">$</text>`;
+  if(r===4)front=`<path d="M64 70 L80 70 L80 86 Q72 98 64 86Z" fill="#2f6fd0" stroke="#1b3f78" stroke-width="2"/><path d="M72 72 V92 M66 80 H78" stroke="#fff" stroke-width="3"/>`;
+  if(r===6)front=`<rect x="34" y="80" width="32" height="4" fill="#f2b705"/>`;
+  if(r===7)front=`<rect x="34" y="80" width="32" height="4" fill="#f2b705"/><path d="M76 62 V104" stroke="#b07d00" stroke-width="3"/><circle cx="76" cy="60" r="5" fill="#f2b705" stroke="#b07d00" stroke-width="1.5"/>`;
+  const face=r===4?"":`<circle cx="44" cy="40" r="2" fill="#2b2e35"/><circle cx="56" cy="40" r="2" fill="#2b2e35"/><path d="M44 47 Q50 ${r===0?47:52} 56 47" stroke="#2b2e35" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="40" cy="46" r="2.5" fill="#f19a8b" opacity=".6"/><circle cx="60" cy="46" r="2.5" fill="#f19a8b" opacity=".6"/>`;
+  return `<svg viewBox="0 0 100 120" role="img" aria-label="${RANKS[r][0]}"><ellipse cx="50" cy="115" rx="26" ry="4" fill="#000" opacity=".15"/>${back}
+  <rect x="40" y="96" width="8" height="14" fill="${r===4?"#a6aeb7":skin}"/><rect x="52" y="96" width="8" height="14" fill="${r===4?"#a6aeb7":skin}"/>
+  <rect x="37" y="108" width="12" height="5" rx="2" fill="${feet}"/><rect x="51" y="108" width="12" height="5" rx="2" fill="${feet}"/>
+  <path d="M34 60 Q50 54 66 60 L${r===3?70:68} ${r===3?104:98} L${r===3?30:32} ${r===3?104:98}Z" fill="${tun}" stroke="rgba(0,0,0,.2)"/>
+  <rect x="26" y="62" width="9" height="24" rx="4" fill="${tun}"/><rect x="65" y="62" width="9" height="24" rx="4" fill="${tun}"/>
+  <circle cx="30" cy="88" r="4.5" fill="${skin}"/><circle cx="70" cy="88" r="4.5" fill="${skin}"/>
+  ${front}<circle cx="50" cy="40" r="18" fill="${skin}"/>${face}${head}</svg>`;
+}
+function renderHero(){
+  const r=rankOf(pts),nx=RANKS[r+1];
+  const pct=nx?(pts-RANKS[r][1])/(nx[1]-RANKS[r][1])*100:100;
+  $("hero").innerHTML=`${heroSVG(r)}<div class="info"><div class="rk">${RANKS[r][0]}</div>
+  <div class="pt"><strong style="color:var(--ink)">${pts}</strong> points${nx?` · ${nx[1]-pts} more to become a ${nx[0]}`:" · You are the King!"}</div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="ladder">${RANKS.map((x,i)=>i===r?`<b>${x[0]}</b>`:x[0]).join(" › ")}</div></div>`;
+}
+function ensureAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(_){ac=null}}
+function bang(delay){
+  if(!ac)return;try{
+  const t=ac.currentTime+delay,len=ac.sampleRate*.5,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=buf;f.type="lowpass";f.frequency.value=1800;g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);
+  s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t);}catch(_){}
+}
+let fxRun=null;
+function boom(text,big){
+  bang(0);bang(.18);if(big)bang(.4);
+  const b=$("banner");b.textContent=text;b.classList.add("show");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("show"),1500);
+  const c=$("fx"),dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;
+  const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cols=["#ff3b30","#ffcc00","#34c759","#0a84ff","#ff2d92","#ff9500","#ffffff"];
+  const P=[],n=reduce?2:(big?7:4);
+  for(let k=0;k<n;k++){const cx=W*(.15+Math.random()*.7),cy=H*(.12+Math.random()*.35),col=cols[k%cols.length];
+    for(let i=0;i<(reduce?25:70);i++){const a=Math.random()*Math.PI*2,s=2+Math.random()*5;P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:Math.random()<.3?"#fff":col,l:1,d:.008+Math.random()*.012,delay:k*6})}}
+  cancelAnimationFrame(fxRun);
+  const step=()=>{x.clearRect(0,0,W,H);let alive=0;
+    for(const p of P){if(p.delay>0){p.delay--;alive++;continue}if(p.l<=0)continue;alive++;
+      p.vy+=.06;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.l-=p.d;
+      x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.6,0,6.3);x.fill()}
+    x.globalAlpha=1;if(alive)fxRun=requestAnimationFrame(step);else x.clearRect(0,0,W,H)};
+  step();
+}
+function addPoints(n,label){
+  const old=pts;pts+=n;pEarned+=n;store.set("spell_pts",pts);renderHero();
+  const pl=document.createElement("div");pl.className="plus";pl.textContent="+"+n+(label?" "+label:"");page.appendChild(pl);
+  const r0=rankOf(old),r1=rankOf(pts);
+  if(r1>r0){boom("LEVEL UP!",true);return r1}
+  if(Math.floor(pts/10)>Math.floor(old/10))boom(`BOOM! ${Math.floor(pts/10)*10} points!`,false);
+  return -1;
+}
+function evolve(r,then){
+  const e=$("evo");
+  e.innerHTML=`<div class="card"><h2>You evolved!</h2>${heroSVG(r)}<p style="font-size:18px">${RANKS[r-1][0]} → <strong>${RANKS[r][0]}</strong></p>${r===RANKS.length-1?"<p>You are the King of Spelling!</p>":""}<button class="main" id="evoGo">Keep going</button></div>`;
+  e.hidden=false;$("evoGo").focus();
+  $("evoGo").onclick=()=>{e.hidden=true;then()};
+}
+const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function logWord(dt,cnt){const D=store.get("spell_days",{}),k=dkey();D[k]=D[k]||{w:0,s:0,g:0};if(cnt)D[k].w++;D[k].s=+(D[k].s+dt).toFixed(1);store.set("spell_days",D)}
+function logGame(s){const D=store.get("spell_days",{}),k=dkey();D[k]=D[k]||{w:0,s:0,g:0};D[k].g++;store.set("spell_days",D);const L=store.get("spell_log",[]);L.unshift(s);store.set("spell_log",L.slice(0,60))}
+function streakDays(D){let n=0,d=new Date();if(!D[dkey(d)])d.setDate(d.getDate()-1);while(D[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+let calM=null;
+function records(){
+  const D=store.get("spell_days",{}),L=store.get("spell_log",[]),days=Object.keys(D).filter(k=>D[k].w>0);
+  const words=days.reduce((a,k)=>a+D[k].w,0),secs=days.reduce((a,k)=>a+D[k].s,0);
+  if(!calM){const t=new Date();calM=[t.getFullYear(),t.getMonth()]}
+  const [Y,M]=calM,first=new Date(Y,M,1).getDay(),nd=new Date(Y,M+1,0).getDate(),today=dkey();
+  const mName=new Date(Y,M,1).toLocaleString("en-US",{month:"long",year:"numeric"});
+  let cells="";for(let i=0;i<first;i++)cells+="<div></div>";
+  for(let d=1;d<=nd;d++){const k=`${Y}-${String(M+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,r=D[k];
+    cells+=`<div class="d${r&&r.w?" on":""}${k===today?" today":""}">${d}${r&&r.w?`<small>${r.w} words</small>`:""}</div>`}
+  const fmt=s=>s>=3600?`${Math.floor(s/3600)}h ${Math.round(s%3600/60)}m`:s>=60?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${Math.round(s)}s`;
+  page.innerHTML=`
+  <div class="stats">
+    <div class="stat"><b>${days.length}</b><span>days practiced</span></div>
+    <div class="stat"><b>${streakDays(D)}</b><span>days in a row</span></div>
+    <div class="stat"><b>${words}</b><span>words typed</span></div>
+    <div class="stat"><b>${fmt(secs)}</b><span>total practice time</span></div>
+  </div>
+  <div class="calnav"><button id="calP" aria-label="Last month">‹</button><h3>${mName}</h3><button id="calN" aria-label="Next month">›</button></div>
+  <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<div class="dh">${x}</div>`).join("")}${cells}</div>
+  <h3 style="font:700 26px Gaegu,cursive;margin:0 0 6px">Recent games</h3>
+  ${L.length?`<table class="log stack"><thead><tr><th>Date</th><th class="n">Words</th><th class="n">Time</th><th class="n">Speed</th><th class="n">Points</th></tr></thead><tbody>${L.slice(0,15).map(s=>`<tr><td style="white-space:nowrap">${esc(new Date(s.d.replace(" ","T")).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</td><td class="n">${s.w}</td><td class="n">${fmt(s.t)}</td><td class="n">${s.cpm}/min</td><td class="n">+${s.p}</td></tr>`).join("")}</tbody></table>`:`<p style="color:var(--soft)">No finished games yet. Finish a Practice game to see it here.</p>`}
+  <p style="font-size:13px;color:var(--soft);margin-top:14px">A day counts when you type at least one word in Practice. Records are saved on this device only.</p>`;
+  $("calP").onclick=()=>{calM=M===0?[Y-1,11]:[Y,M-1];records()};
+  $("calN").onclick=()=>{calM=M===11?[Y+1,0]:[Y,M+1];records()};
+}
+let tab="test",pq=[],pi=0,ptimes=[],ptypos=0,pStart=0,plen=0;
+function setTab(t){
+  tab=t;stopClock();cur=null;try{speechSynthesis.cancel()}catch(_){}
+  document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"?"none":"";if(t!=="test")renderHero();
+  document.querySelector(".vrow").style.display=t==="records"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";
+  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="records"?"See how many days you practiced and how you are getting faster.":"Type each word two times: first by looking, then from memory. All 44 practice words, mixed up!";
+  if(t==="test")ready();else if(t==="records"){calM=null;records()}else pready();
+}
+function pready(){
+  const b=store.get("spell_pbest",null);
+  page.innerHTML=`<div class="end"><h2>Practice time</h2><p>You type each word 2 times.<br>Step 1: Look at the word and type it.<br>Step 2: The word hides. Type it from memory! Tap Hint to peek for a second.<br>Green letters are right. Red letters are wrong.<br>Each word gives you 1 point. No typos? +1 more!<br>Type it fast with no typos and no hint? FAST! +1 more!<br>3 FAST words in a row starts a COMBO: +1 more for every word!<br>Get points to grow from Slave all the way to King.${b?`<br><span style="font-size:15px;color:var(--soft)">Your best average: ${b.toFixed(1)}s per word</span>`:""}${store.get("spell_gamecpm",0)?`<br><span style="font-size:15px;color:var(--soft)">Best typing speed: ${store.get("spell_gamecpm",0)} letters/min · Top word speed: ${store.get("spell_topcpm",0)}/min</span>`:""}</p><div class="row"><button class="main" id="pbegin">Start practice</button></div></div>`;
+  $("pbegin").onclick=()=>{ensureAudio();pstart()};
+}
+const fastLimit=w=>Math.max(1.8,w.replace(/ /g,"").length*.4);
+function pstart(){pEarned=0;combo=0;maxCombo=0;pchars=0;ptime=0;pq=shuffle(PWORDS);pi=0;ptimes=[];ptypos=0;pStart=now();pnext()}
+let pstep=0,peek=false,hintUsed=false,peekT=null;
+function pnext(){pstep=0;pshow()}
+function pshow(){
+  if(pi>=pq.length)return pfinish();
+  cur=pq[pi];plen=0;pwt=0;peek=false;hintUsed=false;clearTimeout(peekT);const w=cur[0];
+  page.innerHTML=`
+  <div class="top"><span>${pi+1} / ${pq.length}</span><span class="clock" id="clock">0.0s</span><span>Typos: ${ptypos}</span></div>
+  <div class="bar"><i style="width:${(pi*2+pstep)/(pq.length*2)*100}%"></i></div>
+  <div class="steps"><span class="${pstep===0?"cur":"dn"}">1. Look &amp; type</span><span class="${pstep===1?"cur":""}">2. From memory</span></div>
+  <div class="spd"><span>Speed: <strong>${ptime?Math.round(pchars/ptime*60):"–"}</strong> letters/min</span><span>Fast goal: under ${(fastLimit(w)*(pstep?1.5:1)).toFixed(1)}s</span><span>Top speed: <strong>${store.get("spell_topcpm",0)||"–"}</strong></span></div>
+  <div class="say"><button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>${pstep?`<button id="phint">Hint</button>`:""}<button id="pskip">Skip</button><span class="combo" id="combo">${combo>=2?`COMBO x${combo}`:""}</span></div>
+  <div class="pw" id="pw"></div>
+  <div style="color:var(--soft);font-size:16px">${esc(cur[1])}</div>
+  <input id="pans" aria-label="Type the word" placeholder="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+  paint("");
+  $("play").onclick=()=>speak(.95);
+  $("pskip").onclick=()=>{stopClock();combo=0;pi++;pnext()};
+  if(pstep)$("phint").onclick=()=>{hintUsed=true;peek=true;paint($("pans").value.toLowerCase());clearTimeout(peekT);peekT=setTimeout(()=>{peek=false;if($("pans"))paint($("pans").value.toLowerCase())},900);$("pans").focus()};
+  $("pans").addEventListener("input",pinput);
+  $("pans").focus();startClock();setTimeout(()=>speak(.95),200);
+}
+function paint(v){
+  const w=cur[0],hide=pstep===1&&!peek;
+  $("pw").classList.toggle("peek",peek);
+  $("pw").innerHTML=w.split("").map((c,i)=>{const k=i>=v.length?"n":v[i]===c?"g":"x";
+    let ch=c;if(hide){if(k==="n")ch=c===" "?" ":"_";else if(k==="x")ch=v[i]}
+    return `<span class="${k}">${ch===" "?"&nbsp;":esc(ch)}</span>`}).join("");
+}
+function pinput(e){
+  const w=cur[0],v=e.target.value.toLowerCase();
+  if(v.length>plen){const i=v.length-1;if(v[i]!==w[i]){ptypos++;pwt++;const t=page.querySelector(".top span:last-child");if(t)t.textContent="Typos: "+ptypos}}
+  plen=v.length;paint(v);
+  if(v.trim()===w){
+    const dt=stopClock();if(pstep===1)ptimes.push([w,dt]);e.target.readOnly=true;
+    $("pw").classList.add("done");
+    const len=w.length,fast=pwt===0&&!hintUsed&&dt<=fastLimit(w)*(pstep?1.5:1);
+    if(fast){combo++;maxCombo=Math.max(maxCombo,combo)}else combo=0;
+    let gain=1+(pwt===0?1:0)+(fast?1:0)+(combo>=3?1:0);
+    const label=combo>=3?`COMBO x${combo}!`:fast?"FAST!":"";
+    const cpm=Math.round(len/dt*60);pchars+=len;ptime+=dt;logWord(dt,pstep===1);
+    const top=store.get("spell_topcpm",0);let rec=false;
+    if(pwt===0&&cpm>top){store.set("spell_topcpm",cpm);rec=top>0}
+    const cb=$("combo");cb.textContent=combo>=2?`COMBO x${combo}`:"";cb.classList.remove("pop");void cb.offsetWidth;if(combo>=2)cb.classList.add("pop");
+    $("clock").textContent=dt.toFixed(1)+"s · "+cpm+"/min";
+    const wasStep=pstep;if(pstep===0)pstep=1;else{pstep=0;pi++}
+    const up=addPoints(gain,label);
+    if(rec&&up<0){const b=$("banner");if(!b.classList.contains("show")){b.textContent=`TOP SPEED! ${cpm}/min`;b.classList.add("show");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("show"),1200)}}
+    setTimeout(()=>up>=0?evolve(up,pshow):pshow(),up>=0?700:(wasStep===0?350:450));
+  }
+}
+function pfinish(){
+  cur=null;stopClock();
+  const total=(now()-pStart)/1000,avg=ptimes.length?ptimes.reduce((a,b)=>a+b[1],0)/ptimes.length:null;
+  const sorted=ptimes.slice().sort((a,b)=>b[1]-a[1]);
+  const fmt=s=>s>=60?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${s.toFixed(1)}s`;
+  const b=store.get("spell_pbest",null);let nb=false;
+  if(avg!=null&&(b==null||avg<b)){nb=b!=null;store.set("spell_pbest",+avg.toFixed(1))}
+  const best=store.get("spell_pbest",null);
+  const gcpm=ptime?Math.round(pchars/ptime*60):0,gb=store.get("spell_gamecpm",0);let ngb=false;
+  if(gcpm>gb){store.set("spell_gamecpm",gcpm);ngb=gb>0}
+  const nd=new Date();logGame({d:`${dkey(nd)} ${String(nd.getHours()).padStart(2,"0")}:${String(nd.getMinutes()).padStart(2,"0")}`,w:ptimes.length,t:+total.toFixed(1),cpm:gcpm,p:pEarned});
+  page.innerHTML=`<div class="end"><div class="bar"><i style="width:100%"></i></div><h2>All done!</h2>
+  <p>Total time: <strong>${fmt(total)}</strong>${avg!=null?` · Average: <strong>${avg.toFixed(1)}s</strong> per word`:""}${nb?`<span class="rec">New best average!</span>`:""}<br>Typing speed: <strong>${gcpm}</strong> letters/min${ngb?`<span class="rec">New record!</span>`:""}
+  <br><span style="font-size:15px;color:var(--soft)">Best game speed: ${Math.max(gcpm,gb)}/min · Top word speed: ${store.get("spell_topcpm",0)}/min · Best combo: x${maxCombo}</span>
+  <br>Points earned: <strong>${pEarned}</strong> · Typos: <strong>${ptypos}</strong>${best!=null?`<br><span style="font-size:15px;color:var(--soft)">Best average: ${best.toFixed(1)}s</span>`:""}</p>
+  ${sorted.length?`<p style="margin-bottom:0">Slowest words. Practice these more:</p><ul class="list">${sorted.slice(0,5).map(x=>`<li>${esc(x[0])}<small>${x[1].toFixed(1)}s</small></li>`).join("")}</ul>`:""}
+  <div class="row"><button class="main" id="pagain">Practice again</button><button id="seeRec">See my records</button></div></div>`;
+  $("pagain").onclick=()=>{ensureAudio();pstart()};$("seeRec").onclick=()=>setTab("records");
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.t!==tab)setTab(b.dataset.t)});
+$("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)start(b.dataset.m)});
+updateMissBtn();
+function ready(){page.innerHTML=`<div class="end"><h2>Ready?</h2><p>Tap the speaker button to hear the word.<br>No sound? Turn off silent mode.<br>If the voice sounds robotic, pick another one in the Voice menu.</p><div class="row"><button class="main" id="begin">Start</button></div></div>`;
+$("begin").onclick=()=>start(mode);}
+ready();
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
