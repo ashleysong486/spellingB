@@ -58,3 +58,7 @@ address | the number and street name of the place where you live
 apologize | to say you are sorry
 carve | to cut a shape out of wood, stone, or food
 current | happening now; also the flow of water or air
+mechanic | a person whose job is to fix cars and machines
+environment | the air, water, land, plants, and animals around us
+penetrate | to go into or through something
+conference | a big meeting where people talk about a topic
