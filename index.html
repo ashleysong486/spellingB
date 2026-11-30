@@ -132,7 +132,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   h1{font-size:24px;margin:0 0 8px;order:0}
   .sub{display:none}
   .tabs{order:9;position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border:0;border-top:2px solid var(--ink);border-radius:0;
-    padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--paper)}
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--paper)}
   .tabs button{min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;padding:0}
   .ti{display:block;width:22px;height:22px}
   .modes{order:1;flex-wrap:nowrap;overflow-x:auto;margin:0 -10px 10px;padding:0 10px 2px;scrollbar-width:none}
@@ -169,6 +169,16 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   .log{font-size:13px}.log th,.log td{padding:6px 3px}
   .plus{right:12px;top:70px;font-size:28px}
 }
+.cq{font:clamp(40px,10vw,56px)/1.15 "Patrick Hand",cursive;margin:16px 0 4px;word-break:break-word}
+.cq .arr{color:var(--soft);margin:0 .2em}
+.cs{font:clamp(26px,6.5vw,34px)/1.35 "Patrick Hand",cursive;margin:16px 0 4px}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--red);text-align:center;color:var(--ok)}
+.base{color:var(--red);white-space:nowrap}
+.ask{font-size:15px;color:var(--soft);margin-top:12px}
+.rule{font-size:16px;line-height:1.45;border-left:5px solid var(--hi);background:color-mix(in srgb,var(--hi) 22%,transparent);border-radius:0 10px 10px 0;padding:6px 12px;margin:8px 0 0}
+.rule small{display:block;color:var(--soft);font-size:14px}
+.cpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+@media(max-width:600px){.cq{font-size:40px;margin:8px 0 0}.cs{font-size:24px;margin:8px 0 0}.rule{font-size:14px}}
 @media(max-width:600px) and (display-mode:standalone){h1{display:none}}
 </style>
 </head>
@@ -182,6 +192,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   <div class="tabs" id="tabs" role="tablist">
     <button role="tab" data-t="test" class="on" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l9-9 3 3-9 9H6z"/></svg><span>Test</span></button>
     <button role="tab" data-t="practice" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 11h1M11 11h1M15 11h1M8 15h8"/></svg><span>Practice</span></button>
+    <button role="tab" data-t="compare" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M12 20V7M19 20V3"/></svg><span>Compare</span></button>
     <button role="tab" data-t="records" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Records</span></button>
   </div>
   <div class="modes" id="modes">
@@ -495,10 +506,10 @@ let tab="test",pq=[],pi=0,ptimes=[],ptypos=0,pStart=0,plen=0;
 function setTab(t){
   tab=t;stopClock();cur=null;try{speechSynthesis.cancel()}catch(_){}
   document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
-  $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"?"none":"";if(t!=="test")renderHero();
-  document.querySelector(".vrow").style.display=t==="records"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";
-  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
-  if(t==="test")ready();else if(t==="records"){calM=null;records()}else pready();
+  $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"||t==="compare"?"none":"";if(t!=="test")renderHero();
+  document.querySelector(".vrow").style.display=t==="records"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";document.querySelector(".note").style.display=t==="compare"?"none":"";
+  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="compare"?"Bigger, faster, better! Write the comparative of each word.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
+  if(t==="test")ready();else if(t==="records"){calM=null;records()}else if(t==="compare")cready();else pready();
 }
 function pready(){
   const b=store.get("spell_pbest",null);
@@ -575,6 +586,101 @@ function pfinish(){
   ${sorted.length?`<p style="margin-bottom:0">Slowest words. Practice these more:</p><ul class="list">${sorted.slice(0,5).map(x=>`<li>${esc(x[0])}<small>${x[1].toFixed(1)}s</small></li>`).join("")}</ul>`:""}
   <div class="row"><button class="main" id="pagain">Practice again</button><button id="seeRec">See my records</button></div></div>`;
   $("pagain").onclick=()=>{ensureAudio();pstart()};$("seeRec").onclick=()=>setTab("records");
+}
+
+/* ---------- Compare (comparatives) ---------- */
+const RULES={
+  er:["Short word → add <b>-er</b>","짧은 단어는 끝에 -er"],
+  r:["Ends in <b>e</b> → just add <b>-r</b>","e로 끝나면 -r만 붙여요"],
+  dbl:["One vowel + one consonant at the end → <b>double</b> the last letter, then <b>-er</b>","모음 하나 + 자음 하나로 끝나면 자음을 한 번 더 쓰고 -er"],
+  y:["Ends in <b>y</b> → change y to <b>i</b>, then <b>-er</b>","y로 끝나면 y를 i로 바꾸고 -er"],
+  more:["Long word → put <b>more</b> in front","긴 단어는 앞에 more"],
+  irr:["Special word! Learn it by heart.","불규칙 단어! 통째로 외워요"]
+};
+const CW=[["new","newer","er"],["long","longer","er"],["expensive","more expensive","more"],["big","bigger","dbl"],["small","smaller","er"],["good","better","irr"],["bad","worse","irr"],["fast","faster","er"],["thin","thinner","dbl"],["pretty","prettier","y"],
+["slow","slower","er"],["beautiful","more beautiful","more"],["exciting","more exciting","more"],["fat","fatter","dbl"],["clean","cleaner","er"],["handsome","more handsome|handsomer","more"],["young","younger","er"],["large","larger","r"],["tall","taller","er"],["intelligent","more intelligent","more"]]
+  .map(x=>({id:"w:"+x[0],b:x[0],a:x[1].split("|"),r:x[2]}));
+const CS=[["Cars are","than bicycles.","fast","faster","er"],["Elephants are","than ants.","heavy","heavier","y"],["My brother is","than me at science.","bad","worse","irr"],["Mount Everest is","than Mont Blanc.","high","higher","er"],["Snakes are usually","than worms.","long","longer","er"],
+["February is","than June.","cold","colder","er"],["Chinese is","than Portuguese.","difficult","more difficult","more"],["I am","than my parents.","young","younger","er"],["My pencil is","than yours.","short","shorter","er"],["My brother is","than me at maths.","good","better","irr"]]
+  .map((x,i)=>({id:"s:"+i,pre:x[0],post:x[1],b:x[2],a:[x[3]],r:x[4]}));
+const CALL=CW.concat(CS);
+let cplayed=[],cq=[],ci=null,cmode="all",ctotal=0,cdone=0,cok=0,cbad=0,cmissed=[],ctries=0,canswered=false,chint=0,cStart=0,ctimes=[];
+const ruleHTML=it=>{const R=RULES[it.r];return `<div class="rule">${R[0]}${it.b==="handsome"?" (handsomer is OK too)":""}<small>${R[1]}</small></div>`};
+const sentence=(it,fill)=>`${esc(it.pre)} <span class="blank">${fill?esc(fill):"&nbsp;"}</span> ${esc(it.post)}`;
+function cready(){
+  const m=store.get("cmp_missed",[]),b=store.get("cmp_best",null);
+  page.innerHTML=`<div class="end"><h2>Comparatives</h2><p>Make the word bigger! <b>big → bigger</b>, <b>good → better</b><br>Type the comparative and tap Check.<br>Stuck? Tap Hint to see the rule.<br>Right on the first try gives you 1 point.${b!=null?`<br><span style="font-size:15px;color:var(--soft)">Best score: ${b}%</span>`:""}</p>
+  <div class="cpick"><button class="main" data-c="all">All ${CALL.length}</button><button data-c="w">Words (${CW.length})</button><button data-c="s">Sentences (${CS.length})</button><button data-c="miss" ${m.length?"":"disabled"}>Missed${m.length?` (${m.length})`:""}</button></div></div>`;
+  page.querySelector(".cpick").onclick=e=>{const x=e.target.closest("button");if(x&&!x.disabled){ensureAudio();cstart(x.dataset.c)}};
+}
+function cstart(m){
+  cmode=m;let pool=m==="w"?CW:m==="s"?CS:m==="miss"?CALL.filter(x=>store.get("cmp_missed",[]).includes(x.id)):CALL;
+  cplayed=pool.map(x=>x.id);cq=shuffle(pool);ctotal=cq.length;cdone=0;cok=0;cbad=0;cmissed=[];ctimes=[];cStart=now();cnext();
+}
+function cnext(){
+  if(!cq.length)return cfinish();
+  ci=cq.shift();cur=[ci.b,""];ctries=0;canswered=false;chint=0;
+  page.innerHTML=`
+  <div class="top"><span>${cdone+1} / ${ctotal}</span><span class="clock" id="clock">0.0s</span><span>Right: ${cok}</span></div>
+  <div class="bar"><i style="width:${cdone/ctotal*100}%"></i></div>
+  <div class="say"><button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button id="chint">Hint</button></div>
+  ${ci.pre?`<div class="cs" id="cprompt">${sentence(ci)} <span class="base">(${esc(ci.b)})</span></div>`:`<div class="cq" id="cprompt">${esc(ci.b)}<span class="arr">→</span><span class="blank">?</span></div>`}
+  <div class="ask">Write the comparative of <b>${esc(ci.b)}</b>.</div>
+  <div id="crule"></div><div class="hint" id="hintTxt"></div>
+  <form id="cf" autocomplete="off">
+    <input id="cans" aria-label="Type the comparative" placeholder="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="row"><button class="main" id="cgo" type="submit">Check</button><button type="button" id="cskip">I don't know</button></div>
+  </form>
+  <div class="fb" id="fb"></div>`;
+  $("play").onclick=()=>speak(.9);
+  $("chint").onclick=()=>{chint=Math.min(chint+1,2);$("crule").innerHTML=ruleHTML(ci);
+    if(chint===2){const w=ci.a[0];$("hintTxt").textContent=w.split("").map((c,i)=>c===" "?"  ":(i===0||w.startsWith("more ")&&i<4)?c:"_").join(" ")}};
+  $("cskip").onclick=()=>{if(!canswered)ccheck(true)};
+  $("cf").onsubmit=e=>{e.preventDefault();canswered?cnext():ccheck(false)};
+  $("cans").focus();startClock();setTimeout(()=>speak(.9),250);
+}
+function ccheck(giveUp){
+  const typed=norm($("cans").value),it=ci,w=it.a[0],fb=$("fb");
+  if(!giveUp&&!typed){fb.textContent="Type your answer first.";return}
+  if(!giveUp&&it.a.includes(typed)){
+    canswered=true;const dt=stopClock();cdone++;
+    const firstTry=ctries===0&&!cmissed.includes(it.id);
+    if(firstTry){cok++;ctimes.push(dt)}
+    logWord(dt,true);
+    $("cprompt").innerHTML=it.pre?sentence(it,typed):`${esc(it.b)}<span class="arr">→</span><span class="blank">${esc(typed)}</span>`;
+    fb.innerHTML=`<div class="good pop">${firstTry?"Correct!":"You got it this time!"}</div><div style="font-size:15px;color:var(--soft)">${esc(it.b)} → ${esc(typed)} · ${dt.toFixed(1)}s</div>`;
+    $("cgo").textContent="Next";$("cans").readOnly=true;$("cgo").focus();
+    cur=[it.pre?`${it.pre} ${typed} ${it.post}`:`${it.b}, ${typed}`,""];setTimeout(()=>speak(.9),150);
+    if(firstTry){const up=addPoints(1,"");if(up>=0)setTimeout(()=>evolve(up,()=>$("cgo")&&$("cgo").focus()),600)}
+    return;
+  }
+  ctries++;
+  if(ctries===1&&!giveUp){
+    fb.innerHTML=`<div class="bad">So close! Try one more time.</div>`;$("crule").innerHTML=ruleHTML(it);$("cans").select();return;
+  }
+  canswered=true;stopClock();cbad++;cdone++;
+  if(!cmissed.includes(it.id))cmissed.push(it.id);
+  cq.push(it);ctotal++;
+  $("crule").innerHTML=ruleHTML(it);
+  fb.innerHTML=`<div class="bad">The answer is</div><div class="w">${marked(w,typed)}</div><div style="font-size:14px;color:var(--soft)">${typed?`You wrote: ${esc(typed)} · `:""}This one will come back later.</div>`;
+  $("cgo").textContent="Next";$("cans").readOnly=true;$("cgo").focus();
+}
+function cfinish(){
+  cur=null;stopClock();
+  const first=ctotal-cbad,pct=first?Math.round(cok/first*100):0,sec=(now()-cStart)/1000;
+  const prev=store.get("cmp_missed",[]);
+  store.set("cmp_missed",[...new Set([...prev.filter(id=>!cplayed.includes(id)),...cmissed])]);
+  const b=store.get("cmp_best",null);let nb=false;
+  if(cmode==="all"&&(b==null||pct>b)){nb=b!=null;store.set("cmp_best",pct)}
+  const fmt=s=>s>=60?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${s.toFixed(1)}s`;
+  const list=cmissed.map(id=>CALL.find(x=>x.id===id));
+  page.innerHTML=`<div class="end"><div class="bar"><i style="width:100%"></i></div>
+  <h2>${cmissed.length?"Good job!":"Perfect!"}</h2>
+  <p>Right on the first try: <strong>${cok}</strong> out of <strong>${first}</strong> (${pct}%)${nb?`<span class="rec">New best!</span>`:""}<br>Total time: <strong>${fmt(sec)}</strong></p>
+  ${list.length?`<p style="margin-bottom:0">Practice these:</p><ul class="list">${list.map(x=>`<li>${esc(x.b)} → ${esc(x.a[0])}</li>`).join("")}</ul>`:`<p>You did not miss any!</p>`}
+  <div class="row">${list.length?`<button class="main" id="cagain">Practice missed ones</button>`:""}<button id="cnew">${list.length?"Start again":"Play again"}</button></div></div>`;
+  if(list.length)$("cagain").onclick=()=>cstart("miss");
+  $("cnew").onclick=()=>cready();
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.t!==tab)setTab(b.dataset.t)});
 $("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)start(b.dataset.m)});
