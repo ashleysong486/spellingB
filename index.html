@@ -590,12 +590,12 @@ function pfinish(){
 
 /* ---------- Compare (comparatives) ---------- */
 const RULES={
-  er:["Short word → add <b>-er</b>","짧은 단어는 끝에 -er"],
-  r:["Ends in <b>e</b> → just add <b>-r</b>","e로 끝나면 -r만 붙여요"],
-  dbl:["One vowel + one consonant at the end → <b>double</b> the last letter, then <b>-er</b>","모음 하나 + 자음 하나로 끝나면 자음을 한 번 더 쓰고 -er"],
-  y:["Ends in <b>y</b> → change y to <b>i</b>, then <b>-er</b>","y로 끝나면 y를 i로 바꾸고 -er"],
-  more:["Long word → put <b>more</b> in front","긴 단어는 앞에 more"],
-  irr:["Special word! Learn it by heart.","불규칙 단어! 통째로 외워요"]
+  er:["Short word → add <b>-er</b>"],
+  r:["Ends in <b>e</b> → just add <b>-r</b>"],
+  dbl:["One vowel + one consonant at the end → <b>double</b> the last letter, then <b>-er</b>"],
+  y:["Ends in <b>y</b> → change y to <b>i</b>, then <b>-er</b>"],
+  more:["Long word → put <b>more</b> in front"],
+  irr:["Special word! Learn it by heart."]
 };
 const CW=[["new","newer","er"],["long","longer","er"],["expensive","more expensive","more"],["big","bigger","dbl"],["small","smaller","er"],["good","better","irr"],["bad","worse","irr"],["fast","faster","er"],["thin","thinner","dbl"],["pretty","prettier","y"],
 ["slow","slower","er"],["beautiful","more beautiful","more"],["exciting","more exciting","more"],["fat","fatter","dbl"],["clean","cleaner","er"],["handsome","more handsome|handsomer","more"],["young","younger","er"],["large","larger","r"],["tall","taller","er"],["intelligent","more intelligent","more"]]
@@ -605,7 +605,7 @@ const CS=[["Cars are","than bicycles.","fast","faster","er"],["Elephants are","t
   .map((x,i)=>({id:"s:"+i,pre:x[0],post:x[1],b:x[2],a:[x[3]],r:x[4]}));
 const CALL=CW.concat(CS);
 let cplayed=[],cq=[],ci=null,cmode="all",ctotal=0,cdone=0,cok=0,cbad=0,cmissed=[],ctries=0,canswered=false,chint=0,cStart=0,ctimes=[];
-const ruleHTML=it=>{const R=RULES[it.r];return `<div class="rule">${R[0]}${it.b==="handsome"?" (handsomer is OK too)":""}<small>${R[1]}</small></div>`};
+const ruleHTML=it=>{const R=RULES[it.r];return `<div class="rule">${R[0]}${it.b==="handsome"?" (handsomer is OK too)":""}</div>`};
 const sentence=(it,fill)=>`${esc(it.pre)} <span class="blank">${fill?esc(fill):"&nbsp;"}</span> ${esc(it.post)}`;
 function cready(){
   const m=store.get("cmp_missed",[]),b=store.get("cmp_best",null);
