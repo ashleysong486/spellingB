@@ -1,4 +1,4 @@
-const CACHE = "spelling-v4";
+const CACHE = "spelling-v5";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "words.txt"];
 
 self.addEventListener("install", e => {

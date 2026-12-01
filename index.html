@@ -169,16 +169,27 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   .log{font-size:13px}.log th,.log td{padding:6px 3px}
   .plus{right:12px;top:70px;font-size:28px}
 }
-.cq{font:clamp(40px,10vw,56px)/1.15 "Patrick Hand",cursive;margin:16px 0 4px;word-break:break-word}
-.cq .arr{color:var(--soft);margin:0 .2em}
-.cs{font:clamp(26px,6.5vw,34px)/1.35 "Patrick Hand",cursive;margin:16px 0 4px}
-.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--red);text-align:center;color:var(--ok)}
-.base{color:var(--red);white-space:nowrap}
-.ask{font-size:15px;color:var(--soft);margin-top:12px}
-.rule{font-size:16px;line-height:1.45;border-left:5px solid var(--hi);background:color-mix(in srgb,var(--hi) 22%,transparent);border-radius:0 10px 10px 0;padding:6px 12px;margin:8px 0 0}
-.rule small{display:block;color:var(--soft);font-size:14px}
-.cpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-@media(max-width:600px){.cq{font-size:40px;margin:8px 0 0}.cs{font-size:24px;margin:8px 0 0}.rule{font-size:14px}}
+.gtools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.gtools button{display:flex;align-items:center;gap:8px}
+.gtools .sw{display:inline-block;width:34px;text-align:center;font:700 20px "Patrick Hand",cursive}
+.gs{font:clamp(26px,4.2vw,32px)/2.5 "Patrick Hand",cursive;margin:10px 0 6px;user-select:none;-webkit-user-select:none;touch-action:none}
+.tk{cursor:pointer;border-radius:5px;padding:2px 1px}
+.tk:hover{background:color-mix(in srgb,var(--hi) 55%,transparent)}
+.tk.sel{background:var(--hi)}
+.tk.m,.sp.m{border-bottom:3px solid var(--ink)}
+.g{border-radius:8px;padding:2px 2px}
+.g-p{background:color-mix(in srgb,#2f6fd0 12%,transparent)}
+.g-p::before{content:"(";color:#2f6fd0;font-weight:700}.g-p::after{content:")";color:#2f6fd0;font-weight:700}
+.g-c{border:3px solid var(--ok);padding:0 6px}
+.g.wrong{outline:3px dashed #e0a800;outline-offset:3px;animation:pop .35s ease}
+.gdots{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.gdots button{min-height:34px;min-width:34px;padding:0;font-size:14px;border-width:2px}
+.gdots button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.gdots button.cur{outline:3px solid var(--red);outline-offset:1px}
+.gout{font-size:16px;line-height:1.6;margin-top:10px;border-left:5px solid var(--hi);padding:4px 12px}
+.gout b{display:inline-block;min-width:118px}
+.gnote{font-size:14px;color:var(--soft);margin-top:6px}
+@media print{body{background:#fff}.tabs,.vrow,.score,.note,h1,.sub,.hero,.modes,#fx,.banner{display:none!important}.page{box-shadow:none;background:none;padding:0}.page::before{display:none}.noprint{display:none!important}.gp{break-inside:avoid;margin:0 0 18px;font-size:15px}}
 @media(max-width:600px) and (display-mode:standalone){h1{display:none}}
 </style>
 </head>
@@ -192,7 +203,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   <div class="tabs" id="tabs" role="tablist">
     <button role="tab" data-t="test" class="on" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l9-9 3 3-9 9H6z"/></svg><span>Test</span></button>
     <button role="tab" data-t="practice" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 11h1M11 11h1M15 11h1M8 15h8"/></svg><span>Practice</span></button>
-    <button role="tab" data-t="compare" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M12 20V7M19 20V3"/></svg><span>Compare</span></button>
+    <button role="tab" data-t="grammar" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/><path d="M4 20h16" stroke-dasharray="2 2"/></svg><span>Grammar</span></button>
     <button role="tab" data-t="records" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Records</span></button>
   </div>
   <div class="modes" id="modes">
@@ -506,10 +517,10 @@ let tab="test",pq=[],pi=0,ptimes=[],ptypos=0,pStart=0,plen=0;
 function setTab(t){
   tab=t;stopClock();cur=null;try{speechSynthesis.cancel()}catch(_){}
   document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
-  $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"||t==="compare"?"none":"";if(t!=="test")renderHero();
-  document.querySelector(".vrow").style.display=t==="records"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";document.querySelector(".note").style.display=t==="compare"?"none":"";
-  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="compare"?"Bigger, faster, better! Write the comparative of each word.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
-  if(t==="test")ready();else if(t==="records"){calM=null;records()}else if(t==="compare")cready();else pready();
+  $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"||t==="grammar"?"none":"";if(t!=="test")renderHero();
+  document.querySelector(".vrow").style.display=t==="records"||t==="grammar"?"none":"";document.querySelector(".note").style.display=t==="grammar"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";
+  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="grammar"?"Find the main sentence, the phrases, and the clauses. Use your mouse to mark them.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
+  if(t==="test")ready();else if(t==="records"){calM=null;records()}else if(t==="grammar")gready();else pready();
 }
 function pready(){
   const b=store.get("spell_pbest",null);
@@ -588,99 +599,134 @@ function pfinish(){
   $("pagain").onclick=()=>{ensureAudio();pstart()};$("seeRec").onclick=()=>setTab("records");
 }
 
-/* ---------- Compare (comparatives) ---------- */
-const RULES={
-  er:["Short word → add <b>-er</b>"],
-  r:["Ends in <b>e</b> → just add <b>-r</b>"],
-  dbl:["One vowel + one consonant at the end → <b>double</b> the last letter, then <b>-er</b>"],
-  y:["Ends in <b>y</b> → change y to <b>i</b>, then <b>-er</b>"],
-  more:["Long word → put <b>more</b> in front"],
-  irr:["Special word! Learn it by heart."]
-};
-const CW=[["new","newer","er"],["long","longer","er"],["expensive","more expensive","more"],["big","bigger","dbl"],["small","smaller","er"],["good","better","irr"],["bad","worse","irr"],["fast","faster","er"],["thin","thinner","dbl"],["pretty","prettier","y"],
-["slow","slower","er"],["beautiful","more beautiful","more"],["exciting","more exciting","more"],["fat","fatter","dbl"],["clean","cleaner","er"],["handsome","more handsome|handsomer","more"],["young","younger","er"],["large","larger","r"],["tall","taller","er"],["intelligent","more intelligent","more"]]
-  .map(x=>({id:"w:"+x[0],b:x[0],a:x[1].split("|"),r:x[2]}));
-const CS=[["Cars are","than bicycles.","fast","faster","er"],["Elephants are","than ants.","heavy","heavier","y"],["My brother is","than me at science.","bad","worse","irr"],["Mount Everest is","than Mont Blanc.","high","higher","er"],["Snakes are usually","than worms.","long","longer","er"],
-["February is","than June.","cold","colder","er"],["Chinese is","than Portuguese.","difficult","more difficult","more"],["I am","than my parents.","young","younger","er"],["My pencil is","than yours.","short","shorter","er"],["My brother is","than me at maths.","good","better","irr"]]
-  .map((x,i)=>({id:"s:"+i,pre:x[0],post:x[1],b:x[2],a:[x[3]],r:x[4]}));
-const CALL=CW.concat(CS);
-let cplayed=[],cq=[],ci=null,cmode="all",ctotal=0,cdone=0,cok=0,cbad=0,cmissed=[],ctries=0,canswered=false,chint=0,cStart=0,ctimes=[];
-const ruleHTML=it=>{const R=RULES[it.r];return `<div class="rule">${R[0]}${it.b==="handsome"?" (handsomer is OK too)":""}</div>`};
-const sentence=(it,fill)=>`${esc(it.pre)} <span class="blank">${fill?esc(fill):"&nbsp;"}</span> ${esc(it.post)}`;
-function cready(){
-  const m=store.get("cmp_missed",[]),b=store.get("cmp_best",null);
-  page.innerHTML=`<div class="end"><h2>Comparatives</h2><p>Make the word bigger! <b>big → bigger</b>, <b>good → better</b><br>Type the comparative and tap Check.<br>Stuck? Tap Hint to see the rule.<br>Right on the first try gives you 1 point.${b!=null?`<br><span style="font-size:15px;color:var(--soft)">Best score: ${b}%</span>`:""}</p>
-  <div class="cpick"><button class="main" data-c="all">All ${CALL.length}</button><button data-c="w">Words (${CW.length})</button><button data-c="s">Sentences (${CS.length})</button><button data-c="miss" ${m.length?"":"disabled"}>Missed${m.length?` (${m.length})`:""}</button></div></div>`;
-  page.querySelector(".cpick").onclick=e=>{const x=e.target.closest("button");if(x&&!x.disabled){ensureAudio();cstart(x.dataset.c)}};
+/* ---------- Grammar: main sentence, phrases, clauses ---------- */
+const GS=[
+ ["After finishing their homework, the students went outside to play.",[4,5,6,7,8,9],[["p",0,3]],[]],
+ ["Because it was sunny, we decided to have a picnic in the park.",[4,5,6,7,8,9],[["c",0,3]],[[10,12]]],
+ ["My dog, who is very friendly, loves to play fetch in the backyard.",[0,1,6,7,8,9],[["c",2,5]],[[10,12]]],
+ ["While waiting for the bus, the children chatted excitedly about their day.",[5,6,7,8],[["p",0,4]],[[9,11]]],
+ ["Since it was a special occasion, we baked a cake and decorated it with frosting.",[6,7,8,9,10,11,12],[["c",0,5]],[[13,14]]],
+ ["The cat, which is black and white, likes to sit on the windowsill and watch birds.",[0,1,7,8,9,13,14,15],[["c",2,6]],[[10,12]]],
+ ["After the rain stopped, a rainbow appeared in the sky, bringing smiles to everyone's faces.",[4,5,6],[["c",0,3],["p",10,14]],[[7,9]]],
+ ["Because he forgot his lunch, Jimmy had to buy food from the school cafeteria.",[5,6,7,8,9],[["c",0,4]],[[10,13]]],
+ ["The book that we read in class had a funny story with interesting characters.",[0,1,7,8,9,10],[["c",2,6]],[[11,13]]],
+ ["While riding my bike, I saw a rainbow-colored butterfly fluttering in the garden.",[4,5,6,7,8],[["p",0,3],["p",9,12]],[]]
+].map(([t,main,req,opt])=>({w:t.split(" "),main,req:req.map(([k,s,e])=>({t:k,s,e})),opt:opt.map(([s,e])=>({s,e}))}));
+let gi=0,gtool="m",gst=[],gnid=0,gsel=null,gtries=0,gshown=false,gwrong=new Set();
+const gsave=()=>{const A=store.get("gram_marks",{});A[gi]=gst;store.set("gram_marks",A)};
+const gdone=()=>store.get("gram_done",[]);
+const clean=w=>w.replace(/[.,]+$/,"");
+function gready(){
+  page.innerHTML=`<div class="end"><h2>Phrases &amp; clauses</h2><p>Every sentence has a main sentence. Phrases and clauses are extra parts added to it.<br><b>Clause</b> = has a subject + a verb. <i>because <u>it was</u> sunny</i><br><b>Phrase</b> = no subject + verb. <i>after finishing their homework</i><br>A sentence can have more than one phrase or clause!</p>
+  <p>1. Pick a tool.<br>2. Drag across the words with your mouse (or click one word).<br>3. Tap Check.</p>
+  <div class="row"><button class="main" id="gbegin">Start</button><button id="gprint">Print my answers</button></div></div>`;
+  $("gbegin").onclick=()=>{ensureAudio();gopen(Math.max(0,GS.findIndex((_,i)=>!gdone().includes(i))))};
+  $("gprint").onclick=gprint;
 }
-function cstart(m){
-  cmode=m;let pool=m==="w"?CW:m==="s"?CS:m==="miss"?CALL.filter(x=>store.get("cmp_missed",[]).includes(x.id)):CALL;
-  cplayed=pool.map(x=>x.id);cq=shuffle(pool);ctotal=cq.length;cdone=0;cok=0;cbad=0;cmissed=[];ctimes=[];cStart=now();cnext();
+function gopen(i){gi=i;const A=store.get("gram_marks",{});gst=A[i]||GS[i].w.map(()=>null);gnid=Math.max(0,...gst.map(x=>x&&x.id||0));gtries=0;gshown=false;gwrong=new Set();grender()}
+function gruns(){const R=[];for(let i=0;i<gst.length;){const x=gst[i];if(x&&x.t!=="m"){let j=i;while(j+1<gst.length&&gst[j+1]&&gst[j+1].id===x.id)j++;R.push({t:x.t,s:i,e:j});i=j+1}else i++}return R}
+function gsentence(){
+  const w=GS[gi].w;let h="",i=0;const isM=k=>gst[k]&&gst[k].t==="m";
+  const tok=k=>`<span class="tk${isM(k)?" m":""}${gsel&&k>=Math.min(...gsel)&&k<=Math.max(...gsel)?" sel":""}" data-i="${k}">${esc(w[k])}</span>`;
+  const sp=k=>k<w.length-1?`<span class="sp${isM(k)&&isM(k+1)?" m":""}"> </span>`:"";
+  while(i<w.length){const x=gst[i];
+    if(x&&x.t!=="m"){let j=i;while(j+1<w.length&&gst[j+1]&&gst[j+1].id===x.id)j++;
+      let inner="";for(let k=i;k<=j;k++)inner+=tok(k)+(k<j?`<span class="sp"> </span>`:"");
+      h+=`<span class="g g-${x.t}${gwrong.has(i+"-"+j)?" wrong":""}">${inner}</span>`+sp(j);i=j+1}
+    else{h+=tok(i)+sp(i);i++}}
+  return h;
 }
-function cnext(){
-  if(!cq.length)return cfinish();
-  ci=cq.shift();cur=[ci.b,""];ctries=0;canswered=false;chint=0;
+function grender(){
+  const done=gdone();
   page.innerHTML=`
-  <div class="top"><span>${cdone+1} / ${ctotal}</span><span class="clock" id="clock">0.0s</span><span>Right: ${cok}</span></div>
-  <div class="bar"><i style="width:${cdone/ctotal*100}%"></i></div>
-  <div class="say"><button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button id="chint">Hint</button></div>
-  ${ci.pre?`<div class="cs" id="cprompt">${sentence(ci)} <span class="base">(${esc(ci.b)})</span></div>`:`<div class="cq" id="cprompt">${esc(ci.b)}<span class="arr">→</span><span class="blank">?</span></div>`}
-  <div class="ask">Write the comparative of <b>${esc(ci.b)}</b>.</div>
-  <div id="crule"></div><div class="hint" id="hintTxt"></div>
-  <form id="cf" autocomplete="off">
-    <input id="cans" aria-label="Type the comparative" placeholder="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <div class="row"><button class="main" id="cgo" type="submit">Check</button><button type="button" id="cskip">I don't know</button></div>
-  </form>
-  <div class="fb" id="fb"></div>`;
-  $("play").onclick=()=>speak(.9);
-  $("chint").onclick=()=>{chint=Math.min(chint+1,2);$("crule").innerHTML=ruleHTML(ci);
-    if(chint===2){const w=ci.a[0];$("hintTxt").textContent=w.split("").map((c,i)=>c===" "?"  ":(i===0||w.startsWith("more ")&&i<4)?c:"_").join(" ")}};
-  $("cskip").onclick=()=>{if(!canswered)ccheck(true)};
-  $("cf").onsubmit=e=>{e.preventDefault();canswered?cnext():ccheck(false)};
-  $("cans").focus();startClock();setTimeout(()=>speak(.9),250);
+  <div class="top"><span>Sentence ${gi+1} / ${GS.length}</span><span>Done: ${done.length} / ${GS.length}</span></div>
+  <div class="gdots noprint">${GS.map((_,k)=>`<button data-g="${k}" class="${done.includes(k)?"ok":""}${k===gi?" cur":""}" aria-label="Sentence ${k+1}">${k+1}</button>`).join("")}</div>
+  <div class="gtools noprint" id="gtools">
+    <button data-tool="m"><span class="sw" style="border-bottom:3px solid var(--ink)">abc</span>Main sentence</button>
+    <button data-tool="p"><span class="sw" style="color:#2f6fd0">( )</span>Phrase</button>
+    <button data-tool="c"><span class="sw" style="border:3px solid var(--ok);border-radius:6px;line-height:1.1">&nbsp;</span>Clause</button>
+    <button data-tool="x"><span class="sw">⌫</span>Eraser</button>
+  </div>
+  <div class="gs" id="gs">${gsentence()}</div>
+  <div class="row noprint"><button class="main" id="gchk">Check</button><button id="gclr">Clear all</button>${gtries>=1&&!gshown?`<button id="gans">Show answer</button>`:""}<button id="gnext">${gi<GS.length-1?"Next sentence":"See all"}</button></div>
+  <div class="fb" id="fb"></div><div id="gout"></div>`;
+  document.querySelectorAll("#gtools button").forEach(b=>b.classList.toggle("on",b.dataset.tool===gtool));
+  $("gtools").onclick=e=>{const b=e.target.closest("button");if(b){gtool=b.dataset.tool;grender()}};
+  page.querySelector(".gdots").onclick=e=>{const b=e.target.closest("button");if(b)gopen(+b.dataset.g)};
+  $("gchk").onclick=gcheck;
+  $("gclr").onclick=()=>{gst=GS[gi].w.map(()=>null);gwrong=new Set();gsave();grender()};
+  if($("gans"))$("gans").onclick=gshow;
+  $("gnext").onclick=()=>gi<GS.length-1?gopen(gi+1):gfinish();
+  const box=$("gs");
+  const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest(".tk");return t?+t.dataset.i:null};
+  box.onpointerdown=e=>{const i=at(e);if(i==null||gshown)return;e.preventDefault();gsel=[i,i];box.setPointerCapture(e.pointerId);paintSel()};
+  box.onpointermove=e=>{if(!gsel)return;const i=at(e);if(i!=null&&i!==gsel[1]){gsel[1]=i;paintSel()}};
+  box.onpointerup=box.onpointercancel=()=>{if(!gsel)return;const a=Math.min(...gsel),b=Math.max(...gsel);gsel=null;gapply(a,b)};
 }
-function ccheck(giveUp){
-  const typed=norm($("cans").value),it=ci,w=it.a[0],fb=$("fb");
-  if(!giveUp&&!typed){fb.textContent="Type your answer first.";return}
-  if(!giveUp&&it.a.includes(typed)){
-    canswered=true;const dt=stopClock();cdone++;
-    const firstTry=ctries===0&&!cmissed.includes(it.id);
-    if(firstTry){cok++;ctimes.push(dt)}
-    logWord(dt,true);
-    $("cprompt").innerHTML=it.pre?sentence(it,typed):`${esc(it.b)}<span class="arr">→</span><span class="blank">${esc(typed)}</span>`;
-    fb.innerHTML=`<div class="good pop">${firstTry?"Correct!":"You got it this time!"}</div><div style="font-size:15px;color:var(--soft)">${esc(it.b)} → ${esc(typed)} · ${dt.toFixed(1)}s</div>`;
-    $("cgo").textContent="Next";$("cans").readOnly=true;$("cgo").focus();
-    cur=[it.pre?`${it.pre} ${typed} ${it.post}`:`${it.b}, ${typed}`,""];setTimeout(()=>speak(.9),150);
-    if(firstTry){const up=addPoints(1,"");if(up>=0)setTimeout(()=>evolve(up,()=>$("cgo")&&$("cgo").focus()),600)}
-    return;
-  }
-  ctries++;
-  if(ctries===1&&!giveUp){
-    fb.innerHTML=`<div class="bad">So close! Try one more time.</div>`;$("crule").innerHTML=ruleHTML(it);$("cans").select();return;
-  }
-  canswered=true;stopClock();cbad++;cdone++;
-  if(!cmissed.includes(it.id))cmissed.push(it.id);
-  cq.push(it);ctotal++;
-  $("crule").innerHTML=ruleHTML(it);
-  fb.innerHTML=`<div class="bad">The answer is</div><div class="w">${marked(w,typed)}</div><div style="font-size:14px;color:var(--soft)">${typed?`You wrote: ${esc(typed)} · `:""}This one will come back later.</div>`;
-  $("cgo").textContent="Next";$("cans").readOnly=true;$("cgo").focus();
+function paintSel(){const a=Math.min(...gsel),b=Math.max(...gsel);document.querySelectorAll("#gs .tk").forEach(t=>t.classList.toggle("sel",+t.dataset.i>=a&&+t.dataset.i<=b))}
+function gapply(a,b){
+  gwrong=new Set();
+  if(gtool==="x"){for(let k=a;k<=b;k++)gst[k]=null}
+  else if(gtool==="m"){for(let k=a;k<=b;k++)gst[k]={t:"m"}}
+  else{gnid++;for(let k=a;k<=b;k++)gst[k]={t:gtool,id:gnid}}
+  gsave();$("gs").innerHTML=gsentence();$("fb").innerHTML="";$("gout").innerHTML="";
 }
-function cfinish(){
-  cur=null;stopClock();
-  const first=ctotal-cbad,pct=first?Math.round(cok/first*100):0,sec=(now()-cStart)/1000;
-  const prev=store.get("cmp_missed",[]);
-  store.set("cmp_missed",[...new Set([...prev.filter(id=>!cplayed.includes(id)),...cmissed])]);
-  const b=store.get("cmp_best",null);let nb=false;
-  if(cmode==="all"&&(b==null||pct>b)){nb=b!=null;store.set("cmp_best",pct)}
-  const fmt=s=>s>=60?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${s.toFixed(1)}s`;
-  const list=cmissed.map(id=>CALL.find(x=>x.id===id));
-  page.innerHTML=`<div class="end"><div class="bar"><i style="width:100%"></i></div>
-  <h2>${cmissed.length?"Good job!":"Perfect!"}</h2>
-  <p>Right on the first try: <strong>${cok}</strong> out of <strong>${first}</strong> (${pct}%)${nb?`<span class="rec">New best!</span>`:""}<br>Total time: <strong>${fmt(sec)}</strong></p>
-  ${list.length?`<p style="margin-bottom:0">Practice these:</p><ul class="list">${list.map(x=>`<li>${esc(x.b)} → ${esc(x.a[0])}</li>`).join("")}</ul>`:`<p>You did not miss any!</p>`}
-  <div class="row">${list.length?`<button class="main" id="cagain">Practice missed ones</button>`:""}<button id="cnew">${list.length?"Start again":"Play again"}</button></div></div>`;
-  if(list.length)$("cagain").onclick=()=>cstart("miss");
-  $("cnew").onclick=()=>cready();
+function gcheck(){
+  const S=GS[gi],R=gruns(),msgs=[];gwrong=new Set();
+  const same=(a,b)=>a.s===b.s&&a.e===b.e,txt=r=>S.w.slice(r.s,r.e+1).map(clean).join(" ");
+  for(const u of R){
+    const q=S.req.find(x=>same(x,u)),o=S.opt.find(x=>same(x,u));
+    if(q){if(q.t!==u.t){gwrong.add(u.s+"-"+u.e);msgs.push(q.t==="c"?`"${txt(u)}" has a subject and a verb. So it is a clause, not a phrase.`:`"${txt(u)}" has no subject + verb. So it is a phrase, not a clause.`)}}
+    else if(o){if(u.t==="c"){gwrong.add(u.s+"-"+u.e);msgs.push(`"${txt(u)}" has no subject + verb. So it is a phrase, not a clause.`)}}
+    else{gwrong.add(u.s+"-"+u.e);msgs.push(S.main.some(k=>k>=u.s&&k<=u.e)&&!S.req.some(x=>u.s<=x.e&&u.e>=x.s)?`The yellow part belongs to the main sentence.`:`Check where the yellow part starts and ends.`)}
+  }
+  for(const q of S.req){if(!R.some(u=>same(u,q))&&!R.some(u=>u.s<=q.e&&u.e>=q.s))msgs.push(q.t==="c"?"A clause is still missing.":"A phrase is still missing.")}
+  const isM=k=>gst[k]&&gst[k].t==="m";
+  if(S.main.some(k=>!isM(k)))msgs.push("Some words of the main sentence are not underlined yet.");
+  if(S.req.some(q=>{for(let k=q.s;k<=q.e;k++)if(isM(k))return true;return false}))msgs.push("Some underlined words are not part of the main sentence.");
+  for(const o of S.opt){const ks=[];for(let k=o.s;k<=o.e;k++)ks.push(k);const allM=ks.every(isM),asP=R.some(u=>same(u,o)&&u.t==="p");if(!allM&&!asP&&!R.some(u=>same(u,o)))msgs.push(ks.some(k=>!gst[k])?"Some words are not marked yet. Every word is part of the main sentence, a phrase, or a clause.":`Check the words "${txt(o)}" again.`)}
+  const uniq=[...new Set(msgs)];
+  $("gs").innerHTML=gsentence();
+  if(!uniq.length){
+    const D=gdone(),first=!D.includes(gi)&&gtries===0&&!gshown;
+    if(!D.includes(gi)&&!gshown){D.push(gi);store.set("gram_done",D)}
+    $("fb").innerHTML=`<div class="good pop">${gtries===0?"Perfect!":"You got it!"}</div>`;
+    $("gout").innerHTML=gtext();logWord(0,true);
+    page.querySelectorAll(".gdots button")[gi].classList.add("ok");
+    if(first){const up=addPoints(2,"");if(up>=0)setTimeout(()=>evolve(up,()=>{}),600)}
+  }else{
+    gtries++;
+    $("fb").innerHTML=`<div class="bad">Not yet. Try again!</div><ul style="margin:6px 0 0;padding-left:20px">${uniq.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`;
+    if(gtries===1&&!$("gans")){const b=document.createElement("button");b.id="gans";b.textContent="Show answer";b.onclick=gshow;$("gnext").before(b)}
+  }
+}
+function gshow(){
+  const S=GS[gi];gst=S.w.map(()=>null);let id=900;
+  S.main.forEach(k=>gst[k]={t:"m"});
+  [...S.req,...S.opt.map(o=>({t:"p",...o}))].forEach(q=>{id++;for(let k=q.s;k<=q.e;k++)gst[k]={t:q.t,id}});
+  gshown=true;gwrong=new Set();gsave();$("gs").innerHTML=gsentence();
+  $("fb").innerHTML=`<div class="bad">Here is the answer</div>${S.opt.length?`<div class="gnote">The phrase "${S.opt.map(o=>S.w.slice(o.s,o.e+1).map(clean).join(" ")).join('", "')}" can also be part of the main sentence.</div>`:""}`;
+  $("gout").innerHTML=gtext();const a=$("gans");if(a)a.remove();
+}
+function gtext(i=gi,st=gst){
+  const w=GS[i].w,main=w.map((x,k)=>st[k]&&st[k].t==="m"?clean(x):null).filter(Boolean).join(" ");
+  const parts=[];for(let k=0;k<w.length;){const x=st[k];if(x&&x.t!=="m"){let j=k;while(j+1<w.length&&st[j+1]&&st[j+1].id===x.id)j++;parts.push(`${w.slice(k,j+1).map(clean).join(" ")} <span style="color:var(--soft)">(${x.t==="c"?"clause":"phrase"})</span>`);k=j+1}else k++}
+  return `<div class="gout"><b>Main sentence:</b> ${esc(main)}<br><b>Phrase/Clause:</b> ${parts.join(" · ")||"–"}</div>`;
+}
+function gfinish(){
+  const D=gdone();
+  page.innerHTML=`<div class="end"><div class="bar"><i style="width:${D.length/GS.length*100}%"></i></div><h2>${D.length===GS.length?"All done!":"Good work!"}</h2><p>Sentences done: <strong>${D.length}</strong> / ${GS.length}</p>
+  <div class="row"><button class="main" id="gprint2">Print my answers</button><button id="gagain">Back to sentence 1</button><button id="greset">Start over</button></div></div>`;
+  $("gprint2").onclick=gprint;$("gagain").onclick=()=>gopen(0);
+  $("greset").onclick=()=>{store.set("gram_marks",{});store.set("gram_done",[]);gopen(0)};
+}
+function gprint(){
+  const A=store.get("gram_marks",{});
+  const w=window.open("","_blank");if(!w){alert("Please allow pop-ups to print.");return}
+  const css=`body{font:15px/1.6 system-ui,sans-serif;color:#222;margin:28px}h2{margin:0 0 14px}.gp{margin:0 0 16px;break-inside:avoid}.s{font-size:17px;margin-bottom:2px}.m{border-bottom:2px solid #222}.p::before{content:"("}.p::after{content:")"}.p{color:#1d4f9a}.c{border:2px solid #2f8a4e;border-radius:4px;padding:0 3px}b{display:inline-block;min-width:118px}`;
+  const sent=(i,st)=>{const ws=GS[i].w;let h="";for(let k=0;k<ws.length;){const x=st[k];if(x&&x.t!=="m"){let j=k;while(j+1<ws.length&&st[j+1]&&st[j+1].id===x.id)j++;h+=`<span class="${x.t}">${esc(ws.slice(k,j+1).join(" "))}</span> `;k=j+1}else{h+=`<span class="${x?"m":""}">${esc(ws[k])}</span> `;k++}}return h};
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Phrases and clauses</title><style>${css}</style><h2>Phrases &amp; Clauses</h2>${GS.map((S,i)=>{const st=A[i]||S.w.map(()=>null);return `<div class="gp"><div class="s">${i+1}. ${sent(i,st)}</div>${gtext(i,st).replace('class="gout"','')}</div>`}).join("")}<script>onload=()=>print()<\/script>`);
+  w.document.close();
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.t!==tab)setTab(b.dataset.t)});
 $("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)start(b.dataset.m)});
