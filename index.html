@@ -297,7 +297,7 @@ const page=$("page");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let t0=0,tick=null,gameStart=0,times=[];
 let mode="10",queue=[],total=0,done=0,cur=null,ok=0,bad=0,streak=0,missed=[],hintLv=0,showMean=true,answered=false,tries=0;
-const norm=s=>s.toLowerCase().trim().replace(/\s+/g," ");
+const norm=s=>s.toLowerCase().trim().replace(/\s+/g," ");const same=(a,b)=>norm(a).replace(/\./g,"")===norm(b).replace(/\./g,"");
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -391,7 +391,7 @@ function check(giveUp){
   const typed=norm($("ans").value),w=cur[0];
   if(!giveUp&&!typed){$("fb").textContent="Type the word first.";return}
   const fb=$("fb");
-  if(!giveUp&&typed===w){
+  if(!giveUp&&same(typed,w)){
     answered=true;
     const dt=stopClock();let rec="";
     if(tries===0){
@@ -610,7 +610,7 @@ function pinput(e){
   const w=cur[0],v=e.target.value.toLowerCase();
   if(v.length>plen){const i=v.length-1;if(v[i]!==w[i]){ptypos++;pwt++;const t=page.querySelector(".top span:last-child");if(t)t.textContent="Typos: "+ptypos}}
   plen=v.length;paint(v);
-  if(v.trim()===w){
+  if(same(v,w)){
     const dt=stopClock();if(pstep===1)ptimes.push([w,dt]);e.target.readOnly=true;
     $("pw").classList.add("done");
     const len=w.length,fast=pwt===0&&!hintUsed&&dt<=fastLimit(w)*(pstep?1.5:1);
@@ -815,7 +815,7 @@ function sshow(step){
 function scheckSpell(){
   const t=norm($("sans").value),w=cur[0],fb=$("fb");
   if(!t){fb.textContent="Type the word first.";return}
-  if(t===w){
+  if(same(t,w)){
     if(stries===0){addPoints(1,"")}logWord(0,true);
     fb.innerHTML=`<div class="good pop">${stries===0?"Correct!":"Good! Now you know it."}</div>`;
     $("sans").readOnly=true;setTimeout(()=>sshow(1),700);return;
