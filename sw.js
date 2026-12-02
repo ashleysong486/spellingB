@@ -1,4 +1,4 @@
-const CACHE = "spelling-v7";
+const CACHE = "spelling-v8";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "words.txt", "words2.txt"];
 
 self.addEventListener("install", e => {
@@ -11,6 +11,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   // The game page: try the internet first so new words show up, use the saved copy when offline.
+  if (new URL(req.url).pathname.endsWith("/homework.json")) return; // always from the internet
   const wm = new URL(req.url).pathname.match(/\/(words\d*\.txt)$/);
   if (wm) {
     // The word lists: always try the internet first so new words show up right away.
@@ -29,4 +30,23 @@ self.addEventListener("fetch", e => {
     if (r.ok || r.type === "opaque") { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
     return r;
   })));
+});
+
+// Homework alerts (sent by GitHub Actions every Mon/Wed 3 PM)
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Homework time!", {
+    body: d.body || "Open the app to see today's homework.",
+    icon: "icon-192.png", badge: "icon-192.png", tag: "homework", renotify: true,
+    data: { url: d.url || "./?hw=1" }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL(e.notification.data && e.notification.data.url || "./?hw=1", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
+    for (const w of ws) { if (w.url.startsWith(self.registration.scope)) { w.navigate(url); return w.focus(); } }
+    return clients.openWindow(url);
+  }));
 });

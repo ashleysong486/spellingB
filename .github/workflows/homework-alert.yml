@@ -1,0 +1,26 @@
+name: Homework alert
+
+on:
+  schedule:
+    - cron: "0 6 * * 1,3"   # Mon & Wed 06:00 UTC = 3 PM Korea time
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test alert now"
+        type: boolean
+        default: true
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save web-push@3
+      - run: node push/send.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
+          TEST: ${{ inputs.test }}

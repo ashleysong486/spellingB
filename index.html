@@ -214,6 +214,14 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 .sent li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .sent li b{font:22px "Patrick Hand",cursive;margin-right:6px}
 @media(max-width:600px){.spk-w{font-size:40px}.mic{width:76px;height:76px}.mic svg{width:34px;height:34px}.said{font-size:21px;min-height:70px}}
+.hwbtn{margin-left:auto;border-radius:999px;min-height:40px;font-weight:700;background:var(--hi)}
+.hw .card{text-align:left;max-width:520px;max-height:86vh;overflow:auto}
+.hw h2{font:700 34px/1.05 Gaegu,cursive;color:var(--ink);margin:0 0 2px}
+.hw ol{padding-left:22px;margin:10px 0}.hw li{margin:0 0 8px}
+.hw .when{color:var(--soft);font-size:14px}
+.hw textarea{width:100%;font:12px/1.4 ui-monospace,monospace;min-height:90px;border:2px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+.hw .sep{border-top:2px dashed var(--line);margin:14px 0 10px}
+@media(max-width:600px){.hwbtn{font-size:14px;padding:0 10px;min-height:38px;flex:none!important}}
 @media(max-width:600px) and (display-mode:standalone){h1{display:none}}
 </style>
 </head>
@@ -222,12 +230,14 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 <div id="banner" class="banner" aria-live="polite"></div>
 <div id="evo" class="evo" hidden></div>
 <div id="bunny" class="bunny" hidden aria-live="polite"></div>
+<div id="hw" class="evo hw" hidden></div>
 <div class="wrap">
   <h1>Spelling Practice</h1>
   <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>
   <div class="sets" id="sets" role="group" aria-label="Word list">
     <button data-s="1">Spelling 1</button>
     <button data-s="2">Spelling 2 · School<span class="lg"> words</span></button>
+    <button class="hwbtn" id="hwBtn" aria-label="Homework">📋 Homework</button>
   </div>
   <div class="tabs" id="tabs" role="tablist">
     <button role="tab" data-t="test" class="on" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l9-9 3 3-9 9H6z"/></svg><span>Test</span></button>
@@ -874,6 +884,43 @@ function sfinish(){
   <div class="row" style="margin-top:14px"><button class="main" id="sagain">Play again</button><button id="seeRec2">See my records</button></div></div>`;
   $("sagain").onclick=sready;$("seeRec2").onclick=()=>setTab("records");
 }
+
+/* ---------- Homework panel + push alerts ---------- */
+const VAPID="BD_IEfpUsTgh64Hlt6nuSdcK-giLrlT1WYlDAAuIAuGU-WvCgPMNqOXWtfTsG5vwPJpGJX1mZGh6T6KlYfwld3M";
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSub(){try{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(_){return null}}
+async function openHW(){
+  const el=$("hw");el.hidden=false;el.innerHTML=`<div class="card"><p>Loading…</p></div>`;
+  let H=null;try{H=await fetch("homework.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json())}catch(_){}
+  const today=dkey(),keys=H?Object.keys(H.days).sort():[];
+  const k=keys.includes(today)?today:(keys.filter(x=>x>today)[0]||keys[keys.length-1]);
+  const d=k&&H.days[k];
+  const when=k?new Date(k+"T00:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}):"";
+  const canPush="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  const sub=canPush?await pushSub():null;
+  el.innerHTML=`<div class="card">
+    ${d?`<h2>${esc(d.title)}</h2><div class="when">${k===today?"Today · ":"Next · "}${esc(when)}</div>
+    <ol>${d.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${d.bring?`<p style="margin:0"><b>🎒 ${esc(d.bring)}</b></p>`:""}`:`<h2>Homework</h2><p>No homework list yet.</p>`}
+    <div class="sep"></div>
+    <div id="hwPush">${!canPush?`<p class="when">This browser can't show alerts. Use Chrome and install the app.</p>`:sub?`<p style="margin:0 0 6px">🔔 Homework alerts are <b>on</b> (Mon &amp; Wed, 3 PM).</p><button id="hwCode">Show my alert code</button>`:`<p style="margin:0 0 6px">Get a reminder every Monday and Wednesday at 3 PM.</p><button class="main" id="hwOn">🔔 Turn on homework alerts</button>`}</div>
+    <div id="hwOut"></div>
+    <div class="row" style="margin-top:14px"><button id="hwClose">Close</button></div></div>`;
+  $("hwClose").onclick=()=>{el.hidden=true};
+  const show=s=>{$("hwOut").innerHTML=`<p style="margin:10px 0 4px">Send this code to Mom:</p><textarea id="hwTxt" readonly>${esc(JSON.stringify(s))}</textarea><div class="row"><button class="main" id="hwCopy">Copy code</button></div>`;
+    $("hwCopy").onclick=async()=>{const t=$("hwTxt");try{await navigator.clipboard.writeText(t.value);$("hwCopy").textContent="Copied!"}catch(_){t.select();document.execCommand&&document.execCommand("copy");$("hwCopy").textContent="Copied!"}}};
+  if($("hwCode"))$("hwCode").onclick=()=>show(sub);
+  if($("hwOn"))$("hwOn").onclick=async()=>{
+    try{
+      const perm=await Notification.requestPermission();
+      if(perm!=="granted"){$("hwOut").innerHTML=`<p class="when">Alerts are blocked. Allow notifications for this app in your phone settings, then try again.</p>`;return}
+      const r=await navigator.serviceWorker.ready;
+      const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+      $("hwPush").innerHTML=`<p style="margin:0">🔔 Homework alerts are <b>on</b>!</p>`;show(s);
+    }catch(e){$("hwOut").innerHTML=`<p class="when">Could not turn on alerts. Open the installed app (not the browser) and try again.</p>`}
+  };
+}
+$("hwBtn").onclick=openHW;
+if(/[?&]hw=1/.test(location.search))setTimeout(openHW,300);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.t!==tab)setTab(b.dataset.t)});
 $("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)start(b.dataset.m)});
 updateMissBtn();

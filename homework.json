@@ -1,0 +1,64 @@
+{
+ "note": "Mon = Day 1, Wed = Day 2. Keys are dates (Korea time). Edit or ask Claude to update.",
+ "days": {
+  "2026-12-02": {
+   "week": 15,
+   "day": 2,
+   "title": "Week 15 · Day 2",
+   "bring": "Bring your Social textbook to class.",
+   "items": [
+    "Science: Read pg. 438-439 and write a six-sentence summary.",
+    "Social: Write 6 sentences about the resources (human, natural, capital) you need to run your space resort, and why each is important.",
+    "Science vocab in your binder: lever, axle, pulley, inclined plane, wedge.",
+    "Writing: Add the Introduction and Conclusion to your Book Report. Fix grammar and do your teacher's rewrites. (Google Classroom)"
+   ]
+  },
+  "2026-12-07": {
+   "week": 16,
+   "day": 1,
+   "title": "Week 16 · Day 1",
+   "bring": "Bring your Language textbook.",
+   "items": [
+    "Language: Complete the Articles worksheet.",
+    "Storytown: Read pg. 280-287 (The Robodogs of Greenville) and write a six-sentence summary with the Author's Purpose, Genre, and Theme.",
+    "Storytown vocab in your binder: required, functional, inhabitant, amazement, ample, responsibility.",
+    "Writing: Choose your report for Presentation Day. Start your PPT (6 slides) and final essay (2 pages). (Google Classroom)"
+   ]
+  },
+  "2026-12-09": {
+   "week": 16,
+   "day": 2,
+   "title": "Week 16 · Day 2",
+   "bring": "",
+   "items": [
+    "Science: Read pg. 597-614, 641-660 and write a six-sentence summary.",
+    "Social: Read pg. 260-261, 422-425 and write a six-sentence summary.",
+    "Science vocab: location, motion, distance, direction.",
+    "Social vocab: entrepreneur, investment, competition, supply, demand, scarcity, debt.",
+    "Writing: Finish your Presentation PPT and turn it in. Check grammar and formal writing."
+   ]
+  },
+  "2026-12-14": {
+   "week": 17,
+   "day": 1,
+   "title": "Week 17 · Day 1",
+   "bring": "",
+   "items": [
+    "Language: Write a short story (6+ sentences) about an alien coming to Earth. Include a phrase, a clause, cause and effect, and 8+ articles.",
+    "Storytown: Print and complete the review worksheet.",
+    "Writing: Read the article and paraphrase it in your own words (1 paragraph, hand-written)."
+   ]
+  },
+  "2026-12-16": {
+   "week": 17,
+   "day": 2,
+   "title": "Week 17 · Day 2",
+   "bring": "",
+   "items": [
+    "Science: Review your Science vocabulary. Write down words or ideas that are still hard.",
+    "Social: You have new competition! Write 3 ways to change your business, 3 reasons competition is good, and 3 reasons it is bad.",
+    "Writing: Final edits for your Presentation report/PPT (no banned words, no spelling mistakes, max 2 pages)."
+   ]
+  }
+ }
+}
