@@ -275,7 +275,7 @@ let PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));
 let SET="1";
 const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 1"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"}};
 const K=k=>SET==="1"?k:k+"_"+SET;
-function useWords(){const L=LISTS[SET];WORDS=L.W;SKIP_PRACTICE=L.S;PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));if(!PWORDS.length)PWORDS=WORDS.slice()}
+function useWords(){const L=LISTS[SET];WORDS=L.W;SKIP_PRACTICE=L.S;const kn=store.get(K("spell_known"),[]);PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0])&&!kn.includes(w[0]));if(!PWORDS.length&&!WORDS.every(w=>kn.includes(w[0])))PWORDS=WORDS.filter(w=>!kn.includes(w[0]))}
 function parseWords(t){
   const W=[],S=[];
   for(let line of t.split(/\r?\n/)){
@@ -573,11 +573,23 @@ function setTab(t){
 }
 function pready(){
   const b=store.get(K("spell_pbest"),null);
-  page.innerHTML=`<div class="end"><h2>Practice time</h2><p>You type each word 2 times.<br>Step 1: Look at the word and type it.<br>Step 2: The word hides. Type it from memory! Tap Hint to peek for a second.<br>Green letters are right. Red letters are wrong.<br>Each word gives you 1 point. No typos? +1 more!<br>Type it fast with no typos and no hint? FAST! +1 more!<br>3 FAST words in a row starts a COMBO: +1 more for every word!<br>Get points to grow from Slave all the way to King.${b?`<br><span style="font-size:15px;color:var(--soft)">Your best average: ${b.toFixed(1)}s per word</span>`:""}${store.get("spell_gamecpm",0)?`<br><span style="font-size:15px;color:var(--soft)">Best typing speed: ${store.get("spell_gamecpm",0)} letters/min · Top word speed: ${store.get("spell_topcpm",0)}/min</span>`:""}</p><div class="row"><button class="main" id="pbegin">Start practice</button></div></div>`;
+  page.innerHTML=`<div class="end"><h2>Practice time</h2><p>You type each word 2 times.<br>Step 1: Look at the word and type it.<br>Step 2: The word hides. Type it from memory! Tap Hint to peek for a second.<br>Green letters are right. Red letters are wrong.<br>Each word gives you 1 point. No typos? +1 more!<br>Type it fast with no typos and no hint? FAST! +1 more!<br>3 FAST words in a row starts a COMBO: +1 more for every word!<br>Get points to grow from Slave all the way to King.${b?`<br><span style="font-size:15px;color:var(--soft)">Your best average: ${b.toFixed(1)}s per word</span>`:""}${store.get("spell_gamecpm",0)?`<br><span style="font-size:15px;color:var(--soft)">Best typing speed: ${store.get("spell_gamecpm",0)} letters/min · Top word speed: ${store.get("spell_topcpm",0)}/min</span>`:""}</p><div class="row"><button class="main" id="pbegin">Start practice</button>${store.get(K("spell_known"),[]).length?`<button id="pknown">Words I know (${store.get(K("spell_known"),[]).length})</button>`:""}</div>
+  <p style="font-size:14px;color:var(--soft);margin-top:12px">Already know a word? Tap <b>I know it</b> during practice and it won't come back.</p></div>`;
   $("pbegin").onclick=()=>{ensureAudio();pstart()};
+  if($("pknown"))$("pknown").onclick=pknown;
+}
+function pknown(){
+  const kn=store.get(K("spell_known"),[]);
+  page.innerHTML=`<div class="end"><h2>Words I know</h2><p>These words are skipped in Practice. Tap one to bring it back.</p>
+  <div class="row" id="knl" style="gap:8px">${kn.map(w=>`<button data-w="${esc(w)}">${esc(w)} ↩</button>`).join("")}</div>
+  <div class="row" style="margin-top:14px"><button class="main" id="kback">Back</button>${kn.length>1?`<button id="kall">Bring all back</button>`:""}</div></div>`;
+  const save=k=>{store.set(K("spell_known"),k);useWords();applyCounts()};
+  $("knl").onclick=e=>{const b=e.target.closest("button");if(!b)return;save(store.get(K("spell_known"),[]).filter(x=>x!==b.dataset.w));pknown()};
+  $("kback").onclick=()=>setTab("practice");
+  if($("kall"))$("kall").onclick=()=>{save([]);setTab("practice")};
 }
 const fastLimit=w=>Math.max(1.8,w.replace(/ /g,"").length*.4);
-function pstart(){if(!PWORDS.length){page.innerHTML=`<div class="end"><h2>Loading words…</h2><p>Connect to the internet once to get the ${LISTS[SET].name} words.</p></div>`;return}pEarned=0;combo=0;maxCombo=0;pchars=0;ptime=0;pq=shuffle(PWORDS);pi=0;ptimes=[];ptypos=0;pStart=now();pnext()}
+function pstart(){if(!PWORDS.length){page.innerHTML=WORDS.length?`<div class="end"><h2>You know them all!</h2><p>Every practice word is on your "Words I know" list.</p><div class="row"><button class="main" id="pk2">Words I know</button></div></div>`:`<div class="end"><h2>Loading words…</h2><p>Connect to the internet once to get the ${LISTS[SET].name} words.</p></div>`;if($("pk2"))$("pk2").onclick=pknown;return}pEarned=0;combo=0;maxCombo=0;pchars=0;ptime=0;pq=shuffle(PWORDS);pi=0;ptimes=[];ptypos=0;pStart=now();pnext()}
 let pstep=0,peek=false,hintUsed=false,peekT=null;
 function pnext(){pstep=0;pshow()}
 function pshow(){
@@ -588,13 +600,14 @@ function pshow(){
   <div class="bar"><i style="width:${(pi*2+pstep)/(pq.length*2)*100}%"></i></div>
   <div class="steps"><span class="${pstep===0?"cur":"dn"}">1. Look &amp; type</span><span class="${pstep===1?"cur":""}">2. From memory</span></div>
   <div class="spd"><span>Speed: <strong>${ptime?Math.round(pchars/ptime*60):"–"}</strong> letters/min</span><span>Fast goal: under ${(fastLimit(w)*(pstep?1.5:1)).toFixed(1)}s</span><span>Top speed: <strong>${store.get("spell_topcpm",0)||"–"}</strong></span></div>
-  <div class="say"><button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>${pstep?`<button id="phint">Hint</button>`:""}<button id="pskip">Skip</button><span class="combo" id="combo">${combo>=2?`COMBO x${combo}`:""}</span></div>
+  <div class="say"><button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>${pstep?`<button id="phint">Hint</button>`:""}<button id="pskip">Skip</button><button id="pknow">I know it</button><span class="combo" id="combo">${combo>=2?`COMBO x${combo}`:""}</span></div>
   <div class="pw" id="pw"></div>
   <div style="color:var(--soft);font-size:16px">${esc(cur[1])}</div>
   <input id="pans" aria-label="Type the word" placeholder="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
   paint("");
   $("play").onclick=()=>speak(.95);
   $("pskip").onclick=()=>{stopClock();combo=0;pi++;pnext()};
+  $("pknow").onclick=()=>{const kn=store.get(K("spell_known"),[]);if(!kn.includes(w)){kn.push(w);store.set(K("spell_known"),kn)}useWords();applyCounts();stopClock();pi++;pnext()};
   if(pstep)$("phint").onclick=()=>{hintUsed=true;peek=true;paint($("pans").value.toLowerCase());clearTimeout(peekT);peekT=setTimeout(()=>{peek=false;if($("pans"))paint($("pans").value.toLowerCase())},900);$("pans").focus()};
   $("pans").addEventListener("input",pinput);
   $("pans").focus();startClock();setTimeout(()=>speak(.95),200);
