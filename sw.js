@@ -1,5 +1,5 @@
-const CACHE = "spelling-v5";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "words.txt"];
+const CACHE = "spelling-v6";
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "words.txt", "words2.txt"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,10 +11,12 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   // The game page: try the internet first so new words show up, use the saved copy when offline.
-  if (new URL(req.url).pathname.endsWith("/words.txt")) {
-    // The word list: always try the internet first so new words show up right away.
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put("words.txt", c)); return r; })
-      .catch(() => caches.match("words.txt")));
+  const wm = new URL(req.url).pathname.match(/\/(words\d*\.txt)$/);
+  if (wm) {
+    // The word lists: always try the internet first so new words show up right away.
+    const name = wm[1];
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(name, c)); return r; })
+      .catch(() => caches.match(name)));
     return;
   }
   if (req.mode === "navigate") {

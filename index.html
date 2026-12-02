@@ -190,6 +190,9 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 .gout b{display:inline-block;min-width:118px}
 .gnote{font-size:14px;color:var(--soft);margin-top:6px}
 @media print{body{background:#fff}.tabs,.vrow,.score,.note,h1,.sub,.hero,.modes,#fx,.banner{display:none!important}.page{box-shadow:none;background:none;padding:0}.page::before{display:none}.noprint{display:none!important}.gp{break-inside:avoid;margin:0 0 18px;font-size:15px}}
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.sets button{font-weight:700;border-radius:999px;min-height:40px}
+@media(max-width:600px){.sets{order:0;margin:0 0 8px;gap:6px}.sets button{flex:1;font-size:14px;padding:0 8px;min-height:38px}.sets .lg{display:none}}
 @media(max-width:600px) and (display-mode:standalone){h1{display:none}}
 </style>
 </head>
@@ -200,6 +203,10 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 <div class="wrap">
   <h1>Spelling Practice</h1>
   <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>
+  <div class="sets" id="sets" role="group" aria-label="Word list">
+    <button data-s="1">Spelling 1</button>
+    <button data-s="2">Spelling 2 · School<span class="lg"> words</span></button>
+  </div>
   <div class="tabs" id="tabs" role="tablist">
     <button role="tab" data-t="test" class="on" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l9-9 3 3-9 9H6z"/></svg><span>Test</span></button>
     <button role="tab" data-t="practice" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 11h1M11 11h1M15 11h1M8 15h8"/></svg><span>Practice</span></button>
@@ -231,6 +238,10 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 let WORDS=[["architecture","the art of designing buildings"],["burglar","a person who breaks into a house to steal things"],["defeat","to win against someone in a fight or game"],["develop","to grow or change into something bigger or better"],["priceless","worth so much that no price is high enough"],["scattered","spread out all over the place"],["suspicious","feeling that something is wrong or someone is lying"],["treaty","a written promise between countries"],["achievement","something good you worked hard to do"],["excitedly","in a very happy and excited way"],["marinate","to soak food in a sauce before cooking it"],["thyme","a small green plant used to add flavor to food"],["diverse","made of many different kinds"],["estimate","to make a smart guess about a number"],["marine biologist","a scientist who studies animals and plants in the sea"],["thrive","to grow strong and healthy"],["vulnerable","easy to hurt or attack"],["description","words that tell what something is like"],["advantage","something that helps you do better than others"],["antibiotic","a medicine that kills bad germs"],["epidemic","when a sickness spreads to many people very fast"],["metallic","looking, feeling, or sounding like metal"],["throttle","the part that controls how fast an engine goes"],["versatile","able to do many different things"],["execute","to carry out a plan"],["hostile","very unfriendly and angry"],["immediately","right now, with no waiting"],["investigate","to look closely to find out the truth"],["ruthless","mean and cruel, with no kindness at all"],["sturdy","strong and hard to break"],["terraced","built like big steps on the side of a hill"],["warlike","ready and wanting to fight"],["clerk","a person who works in a store or an office"],["ingredient","one of the foods you mix to make a dish"],["society","all the people who live together in a place"],["warehouse","a very big building where things are stored"],["essential","very important; you really need it"],["inequality","when things are not fair or not equal"],["mourn","to feel very sad because someone has died"],["various","many different kinds"],["obviously","in a way that is easy to see or understand"],["investigator","a person whose job is to find out the truth"],["contagious","able to spread from one person to another"],["disease","a sickness"],["in a blur","so fast that it is hard to see clearly"],["schedule","a plan that shows when things will happen"],["virus","a tiny germ that can make you sick"],["worship","to show deep love and respect, often to God"],["vaccine","a shot that helps your body fight a sickness"],["symptom","a sign that you are sick, like a cough or a fever"],["address","the number and street name of the place where you live"],["apologize","to say you are sorry"],["carve","to cut a shape out of wood, stone, or food"],["current","happening now; also the flow of water or air"]];
 let SKIP_PRACTICE=["architecture","burglar","defeat","develop","priceless","scattered","suspicious","treaty","achievement","excitedly"];
 let PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));
+let SET="1";
+const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 1"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"}};
+const K=k=>SET==="1"?k:k+"_"+SET;
+function useWords(){const L=LISTS[SET];WORDS=L.W;SKIP_PRACTICE=L.S;PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));if(!PWORDS.length)PWORDS=WORDS.slice()}
 function parseWords(t){
   const W=[],S=[];
   for(let line of t.split(/\r?\n/)){
@@ -243,7 +254,8 @@ function parseWords(t){
 }
 function applyCounts(){
   const a=document.querySelector('#modes button[data-m="all"]');if(a)a.textContent=`All ${WORDS.length} words`;
-  const n=document.querySelector(".note");if(n)n.textContent=`${WORDS.length} words in the list. Practice uses ${PWORDS.length} of them.`;
+  const n=document.querySelector(".note");if(n)n.textContent=`${LISTS[SET].name}: ${WORDS.length} words.${PWORDS.length!==WORDS.length?` Practice uses ${PWORDS.length} of them.`:""}`;
+  document.querySelectorAll("#sets button").forEach(b=>b.classList.toggle("on",b.dataset.s===SET));
 }
 const $=id=>document.getElementById(id);
 const page=$("page");
@@ -281,17 +293,18 @@ function speak(rate){
   }catch(e){const f=$("fb");if(f)f.textContent="No sound on this device. Read the meaning and try to spell it."}
 }
 
-function updateMissBtn(){const m=store.get("spell_missed",[]);$("missBtn").disabled=!m.length;$("missBtn").textContent=m.length?`Words I missed (${m.length})`:"Words I missed"}
+function updateMissBtn(){const m=store.get(K("spell_missed"),[]);$("missBtn").disabled=!m.length;$("missBtn").textContent=m.length?`Words I missed (${m.length})`:"Words I missed"}
 function score(){$("sOk").textContent=ok;$("sBad").textContent=bad;$("sStreak").textContent=streak;$("sAvg").textContent=times.length?(times.reduce((a,b)=>a+b[1],0)/times.length).toFixed(1):"–"}
 const now=()=>performance.now();
 function stopClock(){clearInterval(tick);tick=null;return (now()-t0)/1000}
 function startClock(){clearInterval(tick);t0=now();tick=setInterval(()=>{const c=$("clock");if(c)c.textContent=((now()-t0)/1000).toFixed(1)+"s"},100)}
 
 function start(m){
+  if(!WORDS.length){page.innerHTML=`<div class="end"><h2>Loading words…</h2><p>Connect to the internet once to get the ${LISTS[SET].name} words.</p></div>`;return}
   mode=m;
   document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   let pool=WORDS;
-  if(m==="miss"){const ms=store.get("spell_missed",[]);pool=WORDS.filter(w=>ms.includes(w[0]))}
+  if(m==="miss"){const ms=store.get(K("spell_missed"),[]);pool=WORDS.filter(w=>ms.includes(w[0]))}
   pool=shuffle(pool);
   if(m==="10"||m==="20")pool=pool.slice(0,+m);
   queue=pool;total=pool.length;done=0;ok=0;bad=0;streak=0;missed=[];times=[];gameStart=now();score();next();
@@ -348,8 +361,8 @@ function check(giveUp){
     const dt=stopClock();let rec="";
     if(tries===0){
       ok++;streak++;times.push([w,dt]);
-      const best=store.get("spell_best",{});
-      if(best[w]==null||dt<best[w]){rec=best[w]==null?"":`<span class="rec">New record!</span>`;best[w]=+dt.toFixed(1);store.set("spell_best",best)}
+      const best=store.get(K("spell_best"),{});
+      if(best[w]==null||dt<best[w]){rec=best[w]==null?"":`<span class="rec">New record!</span>`;best[w]=+dt.toFixed(1);store.set(K("spell_best"),best)}
       else rec=`<span style="font-size:14px;color:var(--soft);margin-left:8px">Your best: ${best[w].toFixed(1)}s</span>`;
     }else{streak=0}
     done++;score();
@@ -375,14 +388,14 @@ function finish(){
   const gameSec=(now()-gameStart)/1000;
   const avg=times.length?times.reduce((a,b)=>a+b[1],0)/times.length:null;
   const fast=times.slice().sort((a,b)=>a[1]-b[1])[0];
-  const bestAvg=store.get("spell_bestavg",{});let newBest=false;
-  if(avg!=null&&mode!=="miss"&&(bestAvg[mode]==null||avg<bestAvg[mode])){newBest=bestAvg[mode]!=null;bestAvg[mode]=+avg.toFixed(1);store.set("spell_bestavg",bestAvg)}
+  const bestAvg=store.get(K("spell_bestavg"),{});let newBest=false;
+  if(avg!=null&&mode!=="miss"&&(bestAvg[mode]==null||avg<bestAvg[mode])){newBest=bestAvg[mode]!=null;bestAvg[mode]=+avg.toFixed(1);store.set(K("spell_bestavg"),bestAvg)}
   const fmt=s=>s>=60?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${s.toFixed(1)}s`;
-  const prev=store.get("spell_missed",[]);
+  const prev=store.get(K("spell_missed"),[]);
   let keep;
   if(mode==="miss")keep=missed.slice();
   else keep=[...new Set([...prev,...missed])];
-  store.set("spell_missed",keep);updateMissBtn();
+  store.set(K("spell_missed"),keep);updateMissBtn();
   const firstTry=ok,words=total-missed.length;
   const uniq=total-(bad);
   page.innerHTML=`<div class="end">
@@ -523,12 +536,12 @@ function setTab(t){
   if(t==="test")ready();else if(t==="records"){calM=null;records()}else if(t==="grammar")gready();else pready();
 }
 function pready(){
-  const b=store.get("spell_pbest",null);
+  const b=store.get(K("spell_pbest"),null);
   page.innerHTML=`<div class="end"><h2>Practice time</h2><p>You type each word 2 times.<br>Step 1: Look at the word and type it.<br>Step 2: The word hides. Type it from memory! Tap Hint to peek for a second.<br>Green letters are right. Red letters are wrong.<br>Each word gives you 1 point. No typos? +1 more!<br>Type it fast with no typos and no hint? FAST! +1 more!<br>3 FAST words in a row starts a COMBO: +1 more for every word!<br>Get points to grow from Slave all the way to King.${b?`<br><span style="font-size:15px;color:var(--soft)">Your best average: ${b.toFixed(1)}s per word</span>`:""}${store.get("spell_gamecpm",0)?`<br><span style="font-size:15px;color:var(--soft)">Best typing speed: ${store.get("spell_gamecpm",0)} letters/min · Top word speed: ${store.get("spell_topcpm",0)}/min</span>`:""}</p><div class="row"><button class="main" id="pbegin">Start practice</button></div></div>`;
   $("pbegin").onclick=()=>{ensureAudio();pstart()};
 }
 const fastLimit=w=>Math.max(1.8,w.replace(/ /g,"").length*.4);
-function pstart(){pEarned=0;combo=0;maxCombo=0;pchars=0;ptime=0;pq=shuffle(PWORDS);pi=0;ptimes=[];ptypos=0;pStart=now();pnext()}
+function pstart(){if(!PWORDS.length){page.innerHTML=`<div class="end"><h2>Loading words…</h2><p>Connect to the internet once to get the ${LISTS[SET].name} words.</p></div>`;return}pEarned=0;combo=0;maxCombo=0;pchars=0;ptime=0;pq=shuffle(PWORDS);pi=0;ptimes=[];ptypos=0;pStart=now();pnext()}
 let pstep=0,peek=false,hintUsed=false,peekT=null;
 function pnext(){pstep=0;pshow()}
 function pshow(){
@@ -584,9 +597,9 @@ function pfinish(){
   const total=(now()-pStart)/1000,avg=ptimes.length?ptimes.reduce((a,b)=>a+b[1],0)/ptimes.length:null;
   const sorted=ptimes.slice().sort((a,b)=>b[1]-a[1]);
   const fmt=s=>s>=60?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${s.toFixed(1)}s`;
-  const b=store.get("spell_pbest",null);let nb=false;
-  if(avg!=null&&(b==null||avg<b)){nb=b!=null;store.set("spell_pbest",+avg.toFixed(1))}
-  const best=store.get("spell_pbest",null);
+  const b=store.get(K("spell_pbest"),null);let nb=false;
+  if(avg!=null&&(b==null||avg<b)){nb=b!=null;store.set(K("spell_pbest"),+avg.toFixed(1))}
+  const best=store.get(K("spell_pbest"),null);
   const gcpm=ptime?Math.round(pchars/ptime*60):0,gb=store.get("spell_gamecpm",0);let ngb=false;
   if(gcpm>gb){store.set("spell_gamecpm",gcpm);ngb=gb>0}
   const nd=new Date();logGame({d:`${dkey(nd)} ${String(nd.getHours()).padStart(2,"0")}:${String(nd.getMinutes()).padStart(2,"0")}`,w:ptimes.length,t:+total.toFixed(1),cpm:gcpm,p:pEarned});
@@ -733,11 +746,14 @@ $("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b&
 updateMissBtn();
 function ready(){page.innerHTML=`<div class="end"><h2>Ready?</h2><p>Tap the speaker button to hear the word.<br>No sound? Turn off silent mode.<br>If the voice sounds robotic, pick another one in the Voice menu.</p><div class="row"><button class="main" id="begin">Start</button></div></div>`;
 $("begin").onclick=()=>start(mode);}
-ready();applyCounts();
-fetch("words.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+SET=store.get("spell_set","1");if(SET!=="1"&&SET!=="2")SET="1";useWords();ready();applyCounts();updateMissBtn();
+for(const k of ["1","2"])fetch(LISTS[k].file,{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
   const [W,S]=parseWords(t);if(W.length<1)return;
-  WORDS=W;SKIP_PRACTICE=S;PWORDS=WORDS.filter(w=>!S.includes(w[0]));if(!PWORDS.length)PWORDS=WORDS.slice();applyCounts();
+  LISTS[k].W=W;LISTS[k].S=S;if(k===SET){useWords();applyCounts();updateMissBtn()}
 }).catch(()=>{});
+$("sets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.s===SET)return;
+  SET=b.dataset.s;store.set("spell_set",SET);useWords();applyCounts();updateMissBtn();
+  if(tab==="test"||tab==="practice")setTab(tab)});
 document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT"&&innerWidth<=600)setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)});
 }
 </script>

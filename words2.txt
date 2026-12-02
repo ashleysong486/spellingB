@@ -1,0 +1,99 @@
+# Spelling 2 - School words (Storytown, Science, Social)
+# 한 줄에 단어 하나:  단어 | 뜻
+# # 으로 시작하는 줄은 메모예요(게임에 안 나와요).
+
+# Week 11 - Storytown
+rotate | to move around in a circle around something; to spin around
+surface | the outside of an object
+steady | not moving, changing, or shaking; well-balanced
+reflect | to bounce off something else
+appear | to suddenly show up somewhere
+evidence | proof that something is real or true
+# Week 11 - Science
+revolve | to travel around something in a circle
+orbit | to travel around an object with a larger mass
+weight | how heavy something is
+mass | how much matter something has
+# Week 11 - Social
+budget | a plan for saving and spending money
+savings | the money you don't spend
+deposit | to put money into a bank
+interest | money paid to you for holding your money
+account | where you deposit your money
+tourism | a way to visit interesting places
+
+# Week 12 - Storytown
+magnify | to make an image bigger
+observe | to watch carefully
+generate | to make or produce
+confirm | to prove that something is correct
+picturesque | beautiful and peaceful like in a picture
+safeguard | to make sure something stays safe
+
+# Week 13 - Storytown
+summon | to call someone to come to a meeting
+nuisance | something annoying
+sedentary | not exercising or moving much
+oblige | to make someone do something because of rules or laws
+boast | to proudly tell others amazing things about yourself
+sway | to move gently back and forth
+# Week 13 - Science
+crater | a bowl-shaped hole made by a meteor hitting a surface
+friction | the force of two objects rubbing against each other that slows them down and makes heat
+methane | the gas that we burn in our stoves
+extreme | very great; to the highest amount
+# Week 13 - Social
+advertisement | something that is shown to people to get them to buy something
+target audience | a specific group of people advertisers want to sell their product or service to
+
+# Week 14 - Storytown
+prey | an animal that is hunted and killed by predators
+shallow | not deep
+strand | a single, long string
+social | living together with others
+spiral | a shape that goes around and around in a circle
+reel | to pull something in by winding a line attached to that thing
+# Week 14 - Science
+galaxy | a system where stars are held together by gravity and orbit a giant black hole
+milky way | the galaxy where our sun orbits
+light year | the distance that light travels in a year
+irregular | different from the normal way
+# Week 14 - Social
+capital resource | things used to produce goods like tools, buildings, and factory machines
+human resource | workers; employees
+natural resource | a resource from nature like wood, coal, oil, or oxygen
+
+# Week 15 - Storytown
+sprinkle | to drop tiny pieces over something
+expand | to get larger
+erupt | to burst through
+thorough | careful and complete
+deliberation | thinking before making a decision
+grainy | rough with many small pieces
+# Week 15 - Science
+lever | a bar that rests on a point and moves mass
+axle | a small bar that connects to a wheel
+pulley | a rope that moves around a wheel
+inclined plane | a ramp that can be used to raise heavy loads
+wedge | a triangle-shaped block that can be used to push two things apart
+
+# Week 16 - Storytown
+required | needed
+functional | can be used for a purpose, useful
+inhabitant | someone who lives in a place
+amazement | the feeling of being amazed
+ample | a little more than enough
+responsibility | a duty or task that must be done
+# Week 16 - Science
+location | the place where something is
+motion | moving from one location to another
+distance | how far something moves
+direction | where something is going to
+# Week 16 - Social
+entrepreneur | a person who starts a new business
+investment | money given to a business to help it grow; later this money is given back plus more money
+competition | a contest between businesses to get the most customers
+supply | how much of a product there is to buy
+demand | how much people want to buy a product
+scarcity | when there is higher demand than supply
+debt | borrowed money
