@@ -1,5 +1,5 @@
-const CACHE = "spelling-v8";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "words.txt", "words2.txt"];
+const CACHE = "spelling-v9";
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "words.txt", "words2.txt", "img/buddy1.webp", "img/buddy2.webp"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
