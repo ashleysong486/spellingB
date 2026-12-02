@@ -132,7 +132,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   h1{font-size:24px;margin:0 0 8px;order:0}
   .sub{display:none}
   .tabs{order:9;position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border:0;border-top:2px solid var(--ink);border-radius:0;
-    padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--paper)}
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;background:var(--paper)}
   .tabs button{min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;padding:0}
   .ti{display:block;width:22px;height:22px}
   .modes{order:1;flex-wrap:nowrap;overflow-x:auto;margin:0 -10px 10px;padding:0 10px 2px;scrollbar-width:none}
@@ -193,6 +193,27 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 .sets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .sets button{font-weight:700;border-radius:999px;min-height:40px}
 @media(max-width:600px){.sets{order:0;margin:0 0 8px;gap:6px}.sets button{flex:1;font-size:14px;padding:0 8px;min-height:38px}.sets .lg{display:none}}
+.spk-w{font:700 clamp(40px,9vw,56px)/1.1 "Patrick Hand",cursive;margin:10px 0 2px}
+.mic{width:96px;height:96px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--red);border-color:var(--red);color:#fff}
+.mic svg{width:44px;height:44px}
+.mic.rec{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 50%,transparent)}50%{box-shadow:0 0 0 16px transparent}}
+.said{width:100%;min-height:84px;font:24px/1.35 "Patrick Hand",cursive;color:var(--ink);background:transparent;border:0;border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 12px;resize:vertical}
+.said:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.said mark{background:var(--hi);color:inherit}
+.bunny{position:fixed;inset:0;z-index:52;pointer-events:none;display:grid;place-items:center}
+.bunny[hidden]{display:none}
+.bunny .b{width:min(260px,60vw);animation:hop 1.9s cubic-bezier(.3,.7,.4,1) forwards}
+.bunny .t{position:absolute;top:18%;font:700 clamp(34px,8vw,60px)/1 Gaegu,cursive;color:var(--red);text-shadow:3px 3px 0 var(--hi),-2px -2px 0 var(--paper);animation:fadeup 1.9s ease forwards}
+@keyframes hop{0%{transform:translate(-60vw,30vh) scale(.6) rotate(-10deg);opacity:0}15%{opacity:1}30%{transform:translate(-25vw,-5vh) scale(.8) rotate(8deg)}45%{transform:translate(0,15vh) scale(.9) rotate(0)}60%{transform:translate(0,-10vh) scale(1.05) rotate(-4deg)}72%{transform:translate(0,8vh) scale(1)}85%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(0,0) scale(1);opacity:0}}
+@keyframes fadeup{0%,40%{opacity:0;transform:translateY(20px)}55%,85%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+.ear{transform-origin:50% 100%;animation:wig .5s ease-in-out 6 alternate}
+@keyframes wig{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.bunny .b{animation:none}.ear{animation:none}}
+.sent{list-style:none;padding:0;margin:6px 0 0}
+.sent li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sent li b{font:22px "Patrick Hand",cursive;margin-right:6px}
+@media(max-width:600px){.spk-w{font-size:40px}.mic{width:76px;height:76px}.mic svg{width:34px;height:34px}.said{font-size:21px;min-height:70px}}
 @media(max-width:600px) and (display-mode:standalone){h1{display:none}}
 </style>
 </head>
@@ -200,6 +221,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="banner" class="banner" aria-live="polite"></div>
 <div id="evo" class="evo" hidden></div>
+<div id="bunny" class="bunny" hidden aria-live="polite"></div>
 <div class="wrap">
   <h1>Spelling Practice</h1>
   <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>
@@ -210,6 +232,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   <div class="tabs" id="tabs" role="tablist">
     <button role="tab" data-t="test" class="on" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l9-9 3 3-9 9H6z"/></svg><span>Test</span></button>
     <button role="tab" data-t="practice" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 11h1M11 11h1M15 11h1M8 15h8"/></svg><span>Practice</span></button>
+    <button role="tab" data-t="speak" aria-selected="false" style="display:none"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak</span></button>
     <button role="tab" data-t="grammar" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/><path d="M4 20h16" stroke-dasharray="2 2"/></svg><span>Grammar</span></button>
     <button role="tab" data-t="records" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Records</span></button>
   </div>
@@ -256,6 +279,7 @@ function applyCounts(){
   const a=document.querySelector('#modes button[data-m="all"]');if(a)a.textContent=`All ${WORDS.length} words`;
   const n=document.querySelector(".note");if(n)n.textContent=`${LISTS[SET].name}: ${WORDS.length} words.${PWORDS.length!==WORDS.length?` Practice uses ${PWORDS.length} of them.`:""}`;
   document.querySelectorAll("#sets button").forEach(b=>b.classList.toggle("on",b.dataset.s===SET));
+  const sb=document.querySelector('#tabs [data-t="speak"]');if(sb)sb.style.display=SET==="2"?"":"none";
 }
 const $=id=>document.getElementById(id);
 const page=$("page");
@@ -522,6 +546,7 @@ function records(){
   <div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<div class="dh">${x}</div>`).join("")}${cells}</div>
   <h3 style="font:700 26px Gaegu,cursive;margin:0 0 6px">Recent games</h3>
   ${L.length?`<table class="log stack"><thead><tr><th>Date</th><th class="n">Words</th><th class="n">Time</th><th class="n">Speed</th><th class="n">Points</th></tr></thead><tbody>${L.slice(0,15).map(s=>`<tr><td style="white-space:nowrap">${esc(new Date(s.d.replace(" ","T")).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</td><td class="n">${s.w}</td><td class="n">${fmt(s.t)}</td><td class="n">${s.cpm}/min</td><td class="n">+${s.p}</td></tr>`).join("")}</tbody></table>`:`<p style="color:var(--soft)">No finished games yet. Finish a Practice game to see it here.</p>`}
+  ${(()=>{const SL=store.get("speak_log",[]);return SL.length?`<h3 style="font:700 26px Gaegu,cursive;margin:18px 0 0">My sentences</h3><ul class="sent">${SL.slice(0,40).map(x=>`<li><b>${esc(x.w)}</b>${esc(x.s)} <span style="color:var(--soft);font-size:13px;white-space:nowrap">· ${esc(new Date(x.d.replace(" ","T")).toLocaleString("en-US",{month:"short",day:"numeric"}))}</span></li>`).join("")}</ul>`:""})()}
   <p style="font-size:13px;color:var(--soft);margin-top:14px">A day counts when you type at least one word in Practice. Records are saved on this device only.</p>`;
   $("calP").onclick=()=>{calM=M===0?[Y-1,11]:[Y,M-1];records()};
   $("calN").onclick=()=>{calM=M===11?[Y+1,0]:[Y,M+1];records()};
@@ -530,10 +555,10 @@ let tab="test",pq=[],pi=0,ptimes=[],ptypos=0,pStart=0,plen=0;
 function setTab(t){
   tab=t;stopClock();cur=null;try{speechSynthesis.cancel()}catch(_){}
   document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
-  $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"||t==="grammar"?"none":"";if(t!=="test")renderHero();
+  $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"||t==="grammar"?"none":"";stopRec();if(t!=="test")renderHero();
   document.querySelector(".vrow").style.display=t==="records"||t==="grammar"?"none":"";document.querySelector(".note").style.display=t==="grammar"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";
-  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="grammar"?"Find the main sentence, the phrases, and the clauses. Use your mouse to mark them.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
-  if(t==="test")ready();else if(t==="records"){calM=null;records()}else if(t==="grammar")gready();else pready();
+  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="speak"?"Spell the word, then say your own sentence with it. Get it right and a bunny hops in!":t==="grammar"?"Find the main sentence, the phrases, and the clauses. Use your mouse to mark them.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
+  if(t==="test")ready();else if(t==="records"){calM=null;records()}else if(t==="grammar")gready();else if(t==="speak")sready();else pready();
 }
 function pready(){
   const b=store.get(K("spell_pbest"),null);
@@ -741,6 +766,114 @@ function gprint(){
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Phrases and clauses</title><style>${css}</style><h2>Phrases &amp; Clauses</h2>${GS.map((S,i)=>{const st=A[i]||S.w.map(()=>null);return `<div class="gp"><div class="s">${i+1}. ${sent(i,st)}</div>${gtext(i,st).replace('class="gout"','')}</div>`}).join("")}<script>onload=()=>print()<\/script>`);
   w.document.close();
 }
+
+/* ---------- Speak (Spelling 2 only): spell it, then say a sentence ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let sq=[],si=0,sstep=0,stries=0,rec=null,sOk=0,sTot=0,sStart=0;
+function stopRec(){try{rec&&rec.abort()}catch(_){}rec=null}
+const MIC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+function sready(){
+  page.innerHTML=`<div class="end"><h2>Speak it!</h2><p>Step 1: Listen and <b>spell</b> the word.<br>Step 2: Tap the red microphone and <b>say a sentence</b> with the word.<br>Your sentence needs the word and at least 5 words.<br>Spelling right on the first try: +1 point. Good sentence: +2 points and a bunny!${SR?"":`<br><span style="color:var(--red)">This browser cannot hear you. Please use Chrome. You can still type your sentence.</span>`}</p>
+  <div class="row"><button class="main" data-n="5">5 words</button><button data-n="10">10 words</button><button data-n="all">All ${WORDS.length} words</button></div></div>`;
+  page.querySelector(".row").onclick=e=>{const b=e.target.closest("button");if(!b)return;ensureAudio();sq=shuffle(WORDS);if(b.dataset.n!=="all")sq=sq.slice(0,+b.dataset.n);si=0;sOk=0;sTot=sq.length;sStart=now();sshow(0)}
+}
+function sshow(step){
+  if(si>=sq.length)return sfinish();
+  sstep=step;stries=0;cur=sq[si];stopRec();const w=cur[0];
+  const head=`<div class="top"><span>${si+1} / ${sq.length}</span><span>Sentences: ${sOk}</span></div><div class="bar"><i style="width:${(si*2+step)/(sq.length*2)*100}%"></i></div>
+  <div class="steps"><span class="${step===0?"cur":"dn"}">1. Spell it</span><span class="${step===1?"cur":""}">2. Say a sentence</span></div>`;
+  const play=`<button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>`;
+  if(step===0){
+    page.innerHTML=`${head}<div class="say">${play}<button id="sslow">Say it slowly</button></div>
+    <div class="mean">${esc(cur[1])}</div>
+    <form id="sf" autocomplete="off"><input id="sans" aria-label="Type the spelling" placeholder="Type the word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="row"><button class="main" type="submit">Check</button></div></form><div class="fb" id="fb"></div>`;
+    $("play").onclick=()=>speak(.95);$("sslow").onclick=()=>speak(.7);
+    $("sf").onsubmit=e=>{e.preventDefault();scheckSpell()};
+    $("sans").focus();setTimeout(()=>speak(.95),250);
+  }else{
+    page.innerHTML=`${head}<div class="spk-w">${esc(w)}</div><div style="color:var(--soft);font-size:16px">${esc(cur[1])}</div>
+    <div class="say" style="margin-top:14px"><button class="mic" id="mic" aria-label="Start talking">${MIC}</button>${play}<span id="mst" style="color:var(--soft);font-size:15px">${SR?"Tap the red button and say your sentence.":"Type your sentence below."}</span></div>
+    <textarea id="said" class="said" rows="2" placeholder="Your sentence will show here. You can fix it by typing."></textarea>
+    <div class="row"><button class="main" id="scheck">Check my sentence</button><button id="sskip">Skip</button></div><div class="fb" id="fb"></div>`;
+    $("play").onclick=()=>speak(.95);
+    $("mic").onclick=listen;if(!SR)$("mic").disabled=true;
+    $("scheck").onclick=scheckSent;$("sskip").onclick=()=>{stopRec();si++;sshow(0)};
+  }
+}
+function scheckSpell(){
+  const t=norm($("sans").value),w=cur[0],fb=$("fb");
+  if(!t){fb.textContent="Type the word first.";return}
+  if(t===w){
+    if(stries===0){addPoints(1,"")}logWord(0,true);
+    fb.innerHTML=`<div class="good pop">${stries===0?"Correct!":"Good! Now you know it."}</div>`;
+    $("sans").readOnly=true;setTimeout(()=>sshow(1),700);return;
+  }
+  stries++;
+  if(stries===1){fb.innerHTML=`<div class="bad">So close! Try one more time.</div>`;$("sans").select();speak(.8);return}
+  fb.innerHTML=`<div class="bad">The answer is</div><div class="w">${marked(w,t)}</div><div style="font-size:14px;color:var(--soft)">Type it correctly to go on.</div>`;
+  $("sans").value="";$("sans").focus();
+}
+function listen(){
+  if(!SR)return;if(rec){stopRec();$("mic").classList.remove("rec");return}
+  try{speechSynthesis.cancel()}catch(_){}
+  rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  const mic=$("mic"),st=$("mst"),box=$("said");mic.classList.add("rec");st.textContent="Listening… speak now!";$("fb").innerHTML="";
+  let finalTxt="";
+  rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTxt+=r[0].transcript;else interim+=r[0].transcript}box.value=(finalTxt+interim).trim()};
+  rec.onerror=e=>{st.textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"Please allow the microphone, then try again.":e.error==="no-speech"?"I didn't hear anything. Tap and try again.":"Something went wrong. Tap and try again."};
+  rec.onend=()=>{mic.classList.remove("rec");rec=null;if(box.value.trim()){st.textContent="Check your sentence, then tap Check.";scheckSent()}else if(st.textContent.startsWith("Listening"))st.textContent="Tap the red button and say your sentence."};
+  try{rec.start()}catch(_){mic.classList.remove("rec");rec=null}
+}
+const stem=w=>{w=w.toLowerCase();if(w.length>4&&/[ey]$/.test(w))w=w.slice(0,-1);return w};
+function hasWord(sent,w){
+  const toks=sent.toLowerCase().replace(/[^a-z' -]/g," ").split(/[\s-]+/).filter(Boolean);
+  const parts=w.split(" ");
+  const ok=(tok,p)=>{const s=stem(p);if(tok===p)return true;if(!tok.startsWith(s))return false;const rest=tok.slice(s.length);return /^(s|es|d|ed|ing|er|ers|r|ies|ied|ier|iest|ly|ment|ments|'s|ation|ion)?$/.test(rest)||(p.endsWith("y")&&/^(ies|ied|ier|iest)$/.test(rest))||(/[^aeiou][aeiou][bdgmnpt]$/.test(p)&&rest.length>1&&rest[0]===p.slice(-1))};
+  for(let i=0;i<=toks.length-parts.length;i++){if(parts.every((p,k)=>ok(toks[i+k],p)))return true}
+  return false;
+}
+function scheckSent(){
+  stopRec();const box=$("said"),s=box.value.trim(),w=cur[0],fb=$("fb");
+  if(!s){fb.textContent="Say or type your sentence first.";return}
+  const n=s.split(/\s+/).filter(Boolean).length,has=hasWord(s,w);
+  if(has&&n>=5){
+    sOk++;const nd=new Date();const SL=store.get("speak_log",[]);
+    SL.unshift({d:`${dkey(nd)} ${String(nd.getHours()).padStart(2,"0")}:${String(nd.getMinutes()).padStart(2,"0")}`,w,s:s.charAt(0).toUpperCase()+s.slice(1)});store.set("speak_log",SL.slice(0,200));
+    fb.innerHTML=`<div class="good pop">Great sentence!</div>`;$("scheck").disabled=true;$("mic").disabled=true;
+    const up=addPoints(2,"");
+    bunny(()=>{if(up>=0)evolve(up,()=>{si++;sshow(0)});else{si++;sshow(0)}});
+  }else{
+    fb.innerHTML=`<div class="bad">Almost!</div><div>${!has?`Use the word <b>${esc(w)}</b> in your sentence.`:""}${!has&&n<5?"<br>":""}${n<5?`Make it longer: at least 5 words. You said ${n}.`:""}</div>`;
+  }
+}
+function bunny(then){
+  const el=$("bunny");const msgs=["Great sentence!","Hop hop hooray!","Super!","Wow, nice!","You did it!"];
+  el.innerHTML=`<div class="t">${msgs[Math.floor(Math.random()*msgs.length)]}</div><svg class="b" viewBox="0 0 200 220" role="img" aria-label="A happy bunny">
+  <ellipse cx="100" cy="212" rx="50" ry="6" fill="#000" opacity=".12"/>
+  <g class="ear"><path d="M72 70 C58 10 74 0 84 8 C94 18 92 50 88 72Z" fill="#fff" stroke="#3a3a46" stroke-width="3"/><path d="M76 62 C68 26 76 16 82 20 C88 28 86 48 84 64Z" fill="#ffc6d6"/></g>
+  <g class="ear" style="animation-delay:.15s"><path d="M128 72 C126 40 130 6 146 6 C158 8 150 46 138 74Z" fill="#fff" stroke="#3a3a46" stroke-width="3"/><path d="M132 64 C132 40 136 18 144 16 C150 20 146 44 136 66Z" fill="#ffc6d6"/></g>
+  <ellipse cx="100" cy="160" rx="54" ry="50" fill="#fff" stroke="#3a3a46" stroke-width="3"/>
+  <circle cx="100" cy="100" r="44" fill="#fff" stroke="#3a3a46" stroke-width="3"/>
+  <circle cx="84" cy="96" r="5" fill="#3a3a46"/><circle cx="116" cy="96" r="5" fill="#3a3a46"/><circle cx="86" cy="94" r="1.6" fill="#fff"/><circle cx="118" cy="94" r="1.6" fill="#fff"/>
+  <ellipse cx="73" cy="110" rx="8" ry="5" fill="#ffb3c7" opacity=".8"/><ellipse cx="127" cy="110" rx="8" ry="5" fill="#ffb3c7" opacity=".8"/>
+  <path d="M96 106 L104 106 L100 111Z" fill="#ff8fab"/><path d="M92 114 Q100 122 108 114" stroke="#3a3a46" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M142 150 L178 118" stroke="#e8792b" stroke-width="12" stroke-linecap="round"/><path d="M176 120 l10 -14 M176 120 l16 -6 M176 120 l6 -16" stroke="#4caf50" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="140" cy="152" rx="12" ry="9" fill="#fff" stroke="#3a3a46" stroke-width="3"/>
+  <ellipse cx="62" cy="150" rx="11" ry="9" fill="#fff" stroke="#3a3a46" stroke-width="3"/>
+  <ellipse cx="76" cy="204" rx="20" ry="9" fill="#fff" stroke="#3a3a46" stroke-width="3"/><ellipse cx="124" cy="204" rx="20" ry="9" fill="#fff" stroke="#3a3a46" stroke-width="3"/></svg>`;
+  el.hidden=false;boom("",false);$("banner").classList.remove("show");
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;then&&then()},2000);
+}
+function sfinish(){
+  cur=null;stopRec();const sec=(now()-sStart)/1000,fmt=s=>s>=60?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${s.toFixed(1)}s`;
+  const SL=store.get("speak_log",[]).slice(0,sOk);
+  page.innerHTML=`<div class="end"><div class="bar"><i style="width:100%"></i></div><h2>${sOk===sTot?"Amazing!":"Good job!"}</h2>
+  <p>Sentences: <strong>${sOk}</strong> / ${sTot} · Time: <strong>${fmt(sec)}</strong></p>
+  ${SL.length?`<p style="margin-bottom:0">Your sentences today</p><ul class="sent">${SL.map(x=>`<li><b>${esc(x.w)}</b>${esc(x.s)}</li>`).join("")}</ul>`:""}
+  <div class="row" style="margin-top:14px"><button class="main" id="sagain">Play again</button><button id="seeRec2">See my records</button></div></div>`;
+  $("sagain").onclick=sready;$("seeRec2").onclick=()=>setTab("records");
+}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.t!==tab)setTab(b.dataset.t)});
 $("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)start(b.dataset.m)});
 updateMissBtn();
@@ -753,7 +886,7 @@ for(const k of ["1","2"])fetch(LISTS[k].file,{cache:"no-cache"}).then(r=>r.ok?r.
 }).catch(()=>{});
 $("sets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.s===SET)return;
   SET=b.dataset.s;store.set("spell_set",SET);useWords();applyCounts();updateMissBtn();
-  if(tab==="test"||tab==="practice")setTab(tab)});
+  if(tab==="test"||tab==="practice")setTab(tab);else if(tab==="speak")setTab(SET==="2"?"speak":"test")});
 document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT"&&innerWidth<=600)setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)});
 }
 </script>
