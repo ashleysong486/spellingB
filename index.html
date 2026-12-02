@@ -892,13 +892,20 @@ async function openHW(){
     ${d?`<h2>${esc(d.title)}</h2><div class="when">${k===today?"Today · ":"Next · "}${esc(when)}</div>
     <ol>${d.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${d.bring?`<p style="margin:0"><b>🎒 ${esc(d.bring)}</b></p>`:""}`:`<h2>Homework</h2><p>No homework list yet.</p>`}
     <div class="sep"></div>
-    <div id="hwPush">${!canPush?`<p class="when">This browser can't show alerts. Use Chrome and install the app.</p>`:sub?`<p style="margin:0 0 6px">🔔 Homework alerts are <b>on</b> (Mon &amp; Wed, 3 PM).</p><button id="hwCode">Show my alert code</button>`:`<p style="margin:0 0 6px">Get a reminder every Monday and Wednesday at 3 PM.</p><button class="main" id="hwOn">🔔 Turn on homework alerts</button>`}</div>
+    <div id="hwPush">${!canPush?`<p class="when">This browser can't show alerts. Use Chrome and install the app.</p>`:sub?`<p style="margin:0 0 6px">🔔 Homework alerts are <b>on</b> (Mon &amp; Wed, 3 PM).</p><div class="row" style="margin:0"><button id="hwTest">Test alert on this phone</button><button id="hwCode">Show my alert code</button></div>`:`<p style="margin:0 0 6px">Get a reminder every Monday and Wednesday at 3 PM.</p><button class="main" id="hwOn">🔔 Turn on homework alerts</button>`}</div>
     <div id="hwOut"></div>
     <div class="row" style="margin-top:14px"><button id="hwClose">Close</button></div></div>`;
   $("hwClose").onclick=()=>{el.hidden=true};
   const show=s=>{$("hwOut").innerHTML=`<p style="margin:10px 0 4px">Send this code to Mom:</p><textarea id="hwTxt" readonly>${esc(JSON.stringify(s))}</textarea><div class="row"><button class="main" id="hwCopy">Copy code</button></div>`;
     $("hwCopy").onclick=async()=>{const t=$("hwTxt");try{await navigator.clipboard.writeText(t.value);$("hwCopy").textContent="Copied!"}catch(_){t.select();document.execCommand&&document.execCommand("copy");$("hwCopy").textContent="Copied!"}}};
   if($("hwCode"))$("hwCode").onclick=()=>show(sub);
+  if($("hwTest"))$("hwTest").onclick=async()=>{
+    const out=$("hwOut");
+    if(Notification.permission!=="granted"){out.innerHTML=`<p class="when">Notifications are not allowed (${Notification.permission}). Turn them on in your phone settings for this app.</p>`;return}
+    try{const r=await navigator.serviceWorker.ready;await r.showNotification("📚 Test alert",{body:"If you can see this, alerts work on this phone!",icon:"icon-192.png",tag:"hw-test"});
+      out.innerHTML=`<p class="when">Sent! Did a notification pop up? If not, check Do Not Disturb and the app's notification settings.</p>`}
+    catch(e){out.innerHTML=`<p class="when">Could not show a test alert: ${esc(e.message||String(e))}</p>`}
+  };
   if($("hwOn"))$("hwOn").onclick=async()=>{
     try{
       const perm=await Notification.requestPermission();

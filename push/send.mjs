@@ -11,6 +11,10 @@ const keys = Object.keys(H.days).sort();
 let key = keys.includes(kst) ? kst : null;
 if (!key && test) key = keys.find(k => k >= kst) || keys[keys.length - 1];
 if (!key) { console.log(`No homework entry for ${kst}. Nothing sent.`); process.exit(0); }
+const kstHour = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
+const last = fs.existsSync("push/last_sent.txt") ? fs.readFileSync("push/last_sent.txt", "utf8").trim() : "";
+if (!test && last === kst) { console.log(`Already sent today (${kst}).`); process.exit(0); }
+if (!test && kstHour < 14) { console.log("Too early; waiting for the next try."); process.exit(0); }
 const d = H.days[key];
 
 const short = s => s.split(/(?<=\.)\s+(?=[A-Z(])/)[0];
@@ -30,4 +34,5 @@ for (const s of subs) {
   catch (e) { console.log("Failed for one phone:", e.statusCode, e.body || e.message); }
 }
 console.log(`Sent ${d.title} to ${ok}/${subs.length} phone(s).`);
+if (ok && !test) fs.writeFileSync("push/last_sent.txt", kst + "\n");
 if (!ok) process.exit(1);
