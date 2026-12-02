@@ -276,12 +276,13 @@ let SET="1";
 const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 1"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"}};
 const K=k=>SET==="1"?k:k+"_"+SET;
 function useWords(){const L=LISTS[SET];WORDS=L.W;SKIP_PRACTICE=L.S;const kn=store.get(K("spell_known"),[]);PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0])&&!kn.includes(w[0]));if(!PWORDS.length&&!WORDS.every(w=>kn.includes(w[0])))PWORDS=WORDS.filter(w=>!kn.includes(w[0]))}
+const DISP={"m.d. degree":"M.D. degree"};const D=w=>DISP[w]||w;
 function parseWords(t){
   const W=[],S=[];
   for(let line of t.split(/\r?\n/)){
     line=line.trim();if(!line||line.startsWith("#"))continue;
     let skip=false;if(line.startsWith("*")){skip=true;line=line.slice(1).trim()}
-    const i=line.indexOf("|");const w=(i<0?line:line.slice(0,i)).trim().toLowerCase().replace(/\s+/g," ");const d=i<0?"":line.slice(i+1).trim();
+    const i=line.indexOf("|");const raw=(i<0?line:line.slice(0,i)).trim().replace(/\s+/g," "),w=raw.toLowerCase();if(raw!==w)DISP[w]=raw;const d=i<0?"":line.slice(i+1).trim();
     if(!w||W.some(x=>x[0]===w))continue;W.push([w,d]);if(skip)S.push(w);
   }
   return [W,S];
@@ -324,7 +325,7 @@ function speak(rate){
   try{
     if(!("speechSynthesis" in window))throw 0;
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(cur[0]);u.lang=voice?voice.lang:"en-US";u.rate=rate;u.pitch=1;if(voice)u.voice=voice;speechSynthesis.speak(u);
+    const u=new SpeechSynthesisUtterance(D(cur[0]));u.lang=voice?voice.lang:"en-US";u.rate=rate;u.pitch=1;if(voice)u.voice=voice;speechSynthesis.speak(u);
   }catch(e){const f=$("fb");if(f)f.textContent="No sound on this device. Read the meaning and try to spell it."}
 }
 
@@ -384,7 +385,7 @@ function hint(){
 }
 
 function marked(correct,typed){
-  return correct.split("").map((c,i)=>typed[i]===c?esc(c):`<b>${esc(c)}</b>`).join("");
+  const C=D(correct);return correct.split("").map((c,i)=>typed[i]===c?esc(C[i]):`<b>${esc(C[i])}</b>`).join("");
 }
 
 function check(giveUp){
@@ -401,7 +402,7 @@ function check(giveUp){
       else rec=`<span style="font-size:14px;color:var(--soft);margin-left:8px">Your best: ${best[w].toFixed(1)}s</span>`;
     }else{streak=0}
     done++;score();
-    fb.innerHTML=`<div class="good pop">${tries===0?(streak>=3?`Correct! ${streak} in a row!`:"Correct!"):"You got it this time!"}</div><div class="w">${esc(w)} <span style="font-size:22px">· ${dt.toFixed(1)}s</span>${rec}</div>`;
+    fb.innerHTML=`<div class="good pop">${tries===0?(streak>=3?`Correct! ${streak} in a row!`:"Correct!"):"You got it this time!"}</div><div class="w">${esc(D(w))} <span style="font-size:22px">· ${dt.toFixed(1)}s</span>${rec}</div>`;
     $("go").textContent="Next word";$("ans").readOnly=true;$("go").focus();
     return;
   }
@@ -440,7 +441,7 @@ function finish(){
     <p>Total time: <strong>${fmt(gameSec)}</strong>${avg!=null?` · Average: <strong>${avg.toFixed(1)}s</strong> per word`:""}${newBest?`<span class="rec">New best average!</span>`:""}
     ${mode!=="miss"&&bestAvg[mode]!=null?`<br><span style="font-size:15px;color:var(--soft)">Best average for this mode: ${bestAvg[mode].toFixed(1)}s</span>`:""}
     ${fast?`<br><span style="font-size:15px;color:var(--soft)">Fastest word: ${esc(fast[0])} (${fast[1].toFixed(1)}s)</span>`:""}</p>
-    ${missed.length?`<p style="margin-bottom:0">Words to practice</p><ul class="list">${missed.map(w=>`<li>${esc(w)}<small>${esc((WORDS.find(x=>x[0]===w)||["",""])[1])}</small></li>`).join("")}</ul>`:`<p>You did not miss any words!</p>`}
+    ${missed.length?`<p style="margin-bottom:0">Words to practice</p><ul class="list">${missed.map(w=>`<li>${esc(D(w))}<small>${esc((WORDS.find(x=>x[0]===w)||["",""])[1])}</small></li>`).join("")}</ul>`:`<p>You did not miss any words!</p>`}
     <div class="row">
       ${missed.length?`<button class="main" id="again">Practice missed words</button>`:""}
       <button id="restart">${missed.length?"Start a new game":"Play again"}</button>
@@ -581,7 +582,7 @@ function pready(){
 function pknown(){
   const kn=store.get(K("spell_known"),[]);
   page.innerHTML=`<div class="end"><h2>Words I know</h2><p>These words are skipped in Practice. Tap one to bring it back.</p>
-  <div class="row" id="knl" style="gap:8px">${kn.map(w=>`<button data-w="${esc(w)}">${esc(w)} ↩</button>`).join("")}</div>
+  <div class="row" id="knl" style="gap:8px">${kn.map(w=>`<button data-w="${esc(w)}">${esc(D(w))} ↩</button>`).join("")}</div>
   <div class="row" style="margin-top:14px"><button class="main" id="kback">Back</button>${kn.length>1?`<button id="kall">Bring all back</button>`:""}</div></div>`;
   const save=k=>{store.set(K("spell_known"),k);useWords();applyCounts()};
   $("knl").onclick=e=>{const b=e.target.closest("button");if(!b)return;save(store.get(K("spell_known"),[]).filter(x=>x!==b.dataset.w));pknown()};
@@ -617,7 +618,7 @@ function paint(v){
   $("pw").classList.toggle("peek",peek);
   $("pw").innerHTML=w.split("").map((c,i)=>{const k=i>=v.length?"n":v[i]===c?"g":"x";
     let ch=c;if(hide){if(k==="n")ch=c===" "?" ":"_";else if(k==="x")ch=v[i]}
-    return `<span class="${k}">${ch===" "?"&nbsp;":esc(ch)}</span>`}).join("");
+    if(ch===c)ch=D(w)[i];return `<span class="${k}">${ch===" "?"&nbsp;":esc(ch)}</span>`}).join("");
 }
 function pinput(e){
   const w=cur[0],v=e.target.value.toLowerCase();
@@ -656,7 +657,7 @@ function pfinish(){
   <p>Total time: <strong>${fmt(total)}</strong>${avg!=null?` · Average: <strong>${avg.toFixed(1)}s</strong> per word`:""}${nb?`<span class="rec">New best average!</span>`:""}<br>Typing speed: <strong>${gcpm}</strong> letters/min${ngb?`<span class="rec">New record!</span>`:""}
   <br><span style="font-size:15px;color:var(--soft)">Best game speed: ${Math.max(gcpm,gb)}/min · Top word speed: ${store.get("spell_topcpm",0)}/min · Best combo: x${maxCombo}</span>
   <br>Points earned: <strong>${pEarned}</strong> · Typos: <strong>${ptypos}</strong>${best!=null?`<br><span style="font-size:15px;color:var(--soft)">Best average: ${best.toFixed(1)}s</span>`:""}</p>
-  ${sorted.length?`<p style="margin-bottom:0">Slowest words. Practice these more:</p><ul class="list">${sorted.slice(0,5).map(x=>`<li>${esc(x[0])}<small>${x[1].toFixed(1)}s</small></li>`).join("")}</ul>`:""}
+  ${sorted.length?`<p style="margin-bottom:0">Slowest words. Practice these more:</p><ul class="list">${sorted.slice(0,5).map(x=>`<li>${esc(D(x[0]))}<small>${x[1].toFixed(1)}s</small></li>`).join("")}</ul>`:""}
   <div class="row"><button class="main" id="pagain">Practice again</button><button id="seeRec">See my records</button></div></div>`;
   $("pagain").onclick=()=>{ensureAudio();pstart()};$("seeRec").onclick=()=>setTab("records");
 }
@@ -816,7 +817,7 @@ function sshow(step){
     $("sf").onsubmit=e=>{e.preventDefault();scheckSpell()};
     $("sans").focus();setTimeout(()=>speak(.95),250);
   }else{
-    page.innerHTML=`${head}<div class="spk-w">${esc(w)}</div><div style="color:var(--soft);font-size:16px">${esc(cur[1])}</div>
+    page.innerHTML=`${head}<div class="spk-w">${esc(D(w))}</div><div style="color:var(--soft);font-size:16px">${esc(cur[1])}</div>
     <div class="say" style="margin-top:14px"><button class="mic" id="mic" aria-label="Start talking">${MIC}</button>${play}<span id="mst" style="color:var(--soft);font-size:15px">${SR?"Tap the red button and say your sentence.":"Type your sentence below."}</span></div>
     <textarea id="said" class="said" rows="2" placeholder="Your sentence will show here. You can fix it by typing."></textarea>
     <div class="row"><button class="main" id="scheck">Check my sentence</button><button id="sskip">Skip</button></div><div class="fb" id="fb"></div>`;
