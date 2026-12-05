@@ -223,6 +223,19 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 .hw .sep{border-top:2px dashed var(--line);margin:14px 0 10px}
 @media(max-width:600px){.hwbtn{font-size:14px;padding:0 10px;min-height:38px;flex:none!important}}
 @media(max-width:600px) and (display-mode:standalone){h1{display:none}}
+.gpick{display:grid;gap:10px;margin:10px 0 4px}
+.gcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;min-height:72px;border-radius:14px}
+.gcard b{font:700 24px/1.1 Gaegu,cursive}.gcard span{font-size:14px;color:var(--soft)}
+.arules p{margin:6px 0;font-size:16px}.ab{display:inline-block;min-width:44px;text-align:center;background:var(--hi);border:2px solid var(--ink);border-radius:8px;margin-right:8px;font:700 20px "Patrick Hand",cursive}
+.asent{font:clamp(26px,6vw,34px)/1.5 "Patrick Hand",cursive;margin:14px 0 10px}
+.ablank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--ink);text-align:center;margin:0 .2em;color:var(--ok)}
+.ablank.ok{background:var(--hi);border-radius:6px 6px 0 0}
+.achoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0}
+.achoices button{min-height:64px;font:700 30px "Patrick Hand",cursive;border-radius:14px}
+.achoices button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.achoices button.no{background:var(--red);border-color:var(--red);color:#fff;opacity:.6}
+.awhy{font-size:16px;margin-top:4px}
+.alist{font:22px/1.6 "Patrick Hand",cursive;padding-left:1.4em}.alist b{color:var(--ok);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -569,7 +582,7 @@ function setTab(t){
   document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
   $("modes").style.display=t==="test"?"":"none";$("hero").style.display=t==="test"||t==="grammar"?"none":"";stopRec();if(t!=="test")renderHero();
   document.querySelector(".vrow").style.display=t==="records"||t==="grammar"?"none":"";document.querySelector(".note").style.display=t==="grammar"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";
-  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="speak"?"Spell the word, then say your own sentence with it. Get it right and a friend hops in!":t==="grammar"?"Find the main sentence, the phrases, and the clauses. Use your mouse to mark them.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
+  $("sub").textContent=t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="speak"?"Spell the word, then say your own sentence with it. Get it right and a friend hops in!":t==="grammar"?"Practice grammar: articles (a, an, the) and phrases & clauses.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
   if(t==="test")ready();else if(t==="records"){calM=null;records()}else if(t==="grammar")gready();else if(t==="speak")sready();else pready();
 }
 function pready(){
@@ -679,7 +692,115 @@ let gi=0,gtool="m",gst=[],gnid=0,gsel=null,gtries=0,gshown=false,gwrong=new Set(
 const gsave=()=>{const A=store.get("gram_marks",{});A[gi]=gst;store.set("gram_marks",A)};
 const gdone=()=>store.get("gram_done",[]);
 const clean=w=>w.replace(/[.,]+$/,"");
+
+const ART_HW=[
+ {s:"Harold laughed at ___ joke.",a:["the","a"],why:"We mean one joke someone told, so <b>the joke</b> fits best. <b>a joke</b> is also OK."},
+ {s:"The students in my class have become ___ annoyance.",a:["an"],why:"<b>annoyance</b> starts with a vowel sound (a). Use <b>an</b> before a vowel sound."},
+ {s:"___ appointment was at 10 but we arrived at 11.",a:["the"],why:"We both know which appointment: the one at 10. One special thing → <b>The</b>."},
+ {s:"In my opinion, ___ program is not working very well.",a:["the"],why:"The speaker means one special program we know about → <b>the program</b>."},
+ {s:"I have ___ unruly student in my class.",a:["an"],why:"<b>unruly</b> starts with a vowel sound (uhn). Use <b>an</b>."},
+ {s:"Yes, I would like ___ extra blanket.",a:["an"],why:"<b>extra</b> starts with a vowel sound (e). Use <b>an</b>."},
+ {s:"She was extremely disappointed when she didn't get ___ job.",a:["the","a"],why:"She wanted one special job → <b>the job</b> fits best. <b>a job</b> is also OK."},
+ {s:"Wanda sometimes wears ___ little bit of makeup.",a:["a"],why:"<b>little</b> starts with a consonant sound (l). We say <b>a little bit</b>."},
+ {s:"My grandfather is planning ___ visit here this summer.",a:["a"],why:"One visit, not a special one we know yet. <b>visit</b> starts with a consonant sound (v) → <b>a</b>."},
+ {s:"I would like to express ___ opinion.",a:["an"],why:"<b>opinion</b> starts with a vowel sound (o). Use <b>an</b>."}
+];
+const ART_MORE=[
+ {s:"I saw ___ owl in the tree.",a:["an"],why:"<b>owl</b> starts with a vowel sound (ow) → <b>an</b>."},
+ {s:"She ate ___ banana for lunch.",a:["a"],why:"<b>banana</b> starts with a consonant sound (b) → <b>a</b>."},
+ {s:"We waited for ___ hour.",a:["an"],why:"The h in <b>hour</b> is silent. It starts with a vowel sound (our) → <b>an</b>."},
+ {s:"He is ___ honest boy.",a:["an"],why:"The h in <b>honest</b> is silent (on-est) → <b>an</b>."},
+ {s:"She wants to be ___ astronaut.",a:["an"],why:"<b>astronaut</b> starts with a vowel sound (a) → <b>an</b>."},
+ {s:"___ sun is very hot today.",a:["the"],why:"There is only one sun → <b>The</b>."},
+ {s:"I need ___ umbrella.",a:["an"],why:"<b>umbrella</b> starts with a vowel sound (uhm) → <b>an</b>."},
+ {s:"My dad wears ___ uniform to work.",a:["a"],why:"<b>uniform</b> starts with a \"you\" sound, which is a consonant sound → <b>a</b>."},
+ {s:"Please close ___ door.",a:["the"],why:"We both know which door: the one in this room → <b>the</b>."},
+ {s:"It was ___ unusual day.",a:["an"],why:"<b>unusual</b> starts with a vowel sound (uhn) → <b>an</b>."},
+ {s:"He found ___ old coin.",a:["an"],why:"<b>old</b> starts with a vowel sound (o) → <b>an</b>."},
+ {s:"___ moon was bright last night.",a:["the"],why:"There is only one moon → <b>The</b>."},
+ {s:"She has ___ useful tool.",a:["a"],why:"<b>useful</b> starts with a \"you\" sound, a consonant sound → <b>a</b>."},
+ {s:"I want to be ___ engineer.",a:["an"],why:"<b>engineer</b> starts with a vowel sound (en) → <b>an</b>."},
+ {s:"Can you pass me ___ salt, please?",a:["the"],why:"We both know which salt: the salt on the table → <b>the</b>."}
+];
+let aset=null,aList=[],ai=0,aTries=0,aDone=false,aFirst=0;
+const cap=(w,s)=>s.startsWith("___")?w[0].toUpperCase()+w.slice(1):w;
+const fill=(q,w)=>q.s.replace("___",cap(w,q.s));
+function sayText(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:"en-US";u.rate=.95;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(_){}}
 function gready(){
+  const hw=store.get("art_hw",{}),n=Object.keys(hw).length,pc=gdone().length;
+  page.innerHTML=`<div class="end"><h2>Grammar</h2><p>Pick what to practice.</p>
+  <div class="gpick">
+    <button class="gcard" id="gArt"><b>Articles: a, an, the</b><span>Week 16 homework · 10 sentences${n?` · ${n}/10 done`:""}</span></button>
+    <button class="gcard" id="gPC"><b>Phrases &amp; clauses</b><span>${GS.length} sentences${pc?` · ${pc}/${GS.length} done`:""}</span></button>
+  </div></div>`;
+  $("gArt").onclick=aready;$("gPC").onclick=gpcReady;
+}
+function aready(){
+  const hw=store.get("art_hw",{});
+  page.innerHTML=`<div class="end"><h2>Articles: a, an, and the</h2>
+  <div class="arules">
+   <p><b class="ab">a</b> one thing, before a <b>consonant sound</b>: a joke, a visit, a uniform</p>
+   <p><b class="ab">an</b> one thing, before a <b>vowel sound</b>: an apple, an extra blanket, an hour</p>
+   <p><b class="ab">the</b> one <b>special</b> thing we both know: the sun, the job she wanted</p>
+  </div>
+  <p style="font-size:15px;color:var(--soft)">Listen to the first sound of the next word, not just the first letter!</p>
+  <div class="row"><button class="main" id="aHW">${Object.keys(hw).length>=10?"Do homework again":"Start homework"}</button><button id="aMore">More practice</button>${Object.keys(hw).length?`<button id="aAns">My answers</button>`:""}<button id="aBack">Back</button></div></div>`;
+  $("aHW").onclick=()=>{ensureAudio();astart("hw")};
+  $("aMore").onclick=()=>{ensureAudio();astart("more")};
+  if($("aAns"))$("aAns").onclick=aanswers;
+  $("aBack").onclick=gready;
+}
+function astart(set){aset=set;aList=set==="hw"?ART_HW.slice():shuffle(ART_MORE).slice(0,10);ai=0;aFirst=0;ashow()}
+function ashow(){
+  if(ai>=aList.length)return set_end();
+  const q=aList[ai];aTries=0;aDone=false;
+  const parts=q.s.split("___");
+  page.innerHTML=`<div class="top"><span>${aset==="hw"?"Homework":"Practice"} · ${ai+1} / ${aList.length}</span><span></span><button id="aQuit" style="min-height:36px;padding:0 12px;font-size:14px">Back</button></div>
+  <div class="bar"><i style="width:${ai/aList.length*100}%"></i></div>
+  <p class="asent">${esc(parts[0])}<span class="ablank" id="ablank">&nbsp;</span>${esc(parts[1])}</p>
+  <div class="achoices" id="ach">${["a","an","the"].map(w=>`<button data-w="${w}">${cap(w,q.s)}</button>`).join("")}</div>
+  <div class="fb" id="afb"></div>
+  <div class="row" id="anext" style="display:none"><button class="main" id="aGo">${ai+1<aList.length?"Next":"Finish"}</button><button id="aSay">Listen</button></div>`;
+  $("aQuit").onclick=aready;
+  $("ach").onclick=e=>{const b=e.target.closest("button");if(b&&!aDone)apick(b.dataset.w,b)};
+}
+function apick(w,btn){
+  const q=aList[ai],ok=q.a.includes(w),fb=$("afb");
+  if(ok){
+    aDone=true;btn.classList.add("ok");
+    $("ablank").textContent=cap(w,q.s);$("ablank").classList.add("ok");
+    if(aTries===0)aFirst++;
+    if(aset==="hw"){const hw=store.get("art_hw",{});hw[ai]=w;store.set("art_hw",hw)}
+    fb.innerHTML=`<div class="good pop">${aTries===0?"Correct!":"You got it!"}</div><div class="awhy">${q.why}</div>`;
+    addPoints(aTries===0?2:1,"");
+    $("anext").style.display="";$("aGo").onclick=()=>{ai++;ashow()};$("aSay").onclick=()=>sayText(fill(q,w));
+    sayText(fill(q,w));$("aGo").focus();
+  }else{
+    aTries++;btn.classList.add("no");btn.disabled=true;
+    const nxt=(q.s.split("___")[1].trim().split(/\s+/)[0]||"").replace(/[^a-z']/gi,"");
+    fb.innerHTML=aTries>=2?`<div class="bad">Not quite. The answer is <b>${cap(q.a[0],q.s)}</b>.</div><div class="awhy">${q.why}</div>`
+      :`<div class="bad">Try again!</div><div class="awhy">${w==="the"?"Is it one special thing we both know?":`Say the next word out loud: <b>${esc(nxt)}</b>. Does it start with a vowel sound or a consonant sound?`}</div>`;
+  }
+}
+function set_end(){
+  page.innerHTML=`<div class="end"><div class="bar"><i style="width:100%"></i></div><h2>${aFirst===aList.length?"Perfect!":"Good job!"}</h2>
+  <p>Right on the first try: <strong>${aFirst}</strong> out of <strong>${aList.length}</strong></p>
+  <div class="row">${aset==="hw"?`<button class="main" id="aAns2">See my answers</button>`:`<button class="main" id="aAgain">More practice</button>`}<button id="aBack2">Back</button></div></div>`;
+  if($("aAns2"))$("aAns2").onclick=aanswers;
+  if($("aAgain"))$("aAgain").onclick=()=>astart("more");
+  $("aBack2").onclick=aready;
+}
+function aanswers(){
+  const hw=store.get("art_hw",{});
+  const lines=ART_HW.map((q,i)=>`${i+1}. ${hw[i]?fill(q,hw[i]):q.s.replace("___","_____")}`);
+  page.innerHTML=`<div class="end"><h2>My homework answers</h2>
+  <p style="font-size:15px;color:var(--soft)">Copy these into your Google Doc homework.</p>
+  <ol class="alist">${ART_HW.map((q,i)=>{const p=q.s.split("___");return `<li>${esc(p[0])}<b>${hw[i]?esc(cap(hw[i],q.s)):"_____"}</b>${esc(p[1])}</li>`}).join("")}</ol>
+  <div class="row"><button class="main" id="aCopy">Copy answers</button><button id="aBack3">Back</button></div><div class="fb" id="acfb"></div></div>`;
+  $("aCopy").onclick=()=>{navigator.clipboard.writeText(lines.join("\n")).then(()=>{$("acfb").textContent="Copied! Now paste it into your Google Doc."}).catch(()=>{$("acfb").textContent="Could not copy. Please write the answers in your Google Doc."})};
+  $("aBack3").onclick=aready;
+}
+function gpcReady(){
   page.innerHTML=`<div class="end"><h2>Phrases &amp; clauses</h2><p>Every sentence has a main sentence. Phrases and clauses are extra parts added to it.<br><b>Clause</b> = has a subject + a verb. <i>because <u>it was</u> sunny</i><br><b>Phrase</b> = no subject + verb. <i>after finishing their homework</i><br>A sentence can have more than one phrase or clause!</p>
   <p>1. Pick a tool.<br>2. Drag across the words with your mouse (or click one word).<br>3. Tap Check.</p>
   <div class="row"><button class="main" id="gbegin">Start</button><button id="gprint">Print my answers</button></div></div>`;
