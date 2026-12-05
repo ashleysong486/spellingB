@@ -55,7 +55,8 @@ spiral | a shape that goes around and around in a circle
 reel | to pull something in by winding a line attached to that thing
 # Week 14 - Science
 galaxy | a system where stars are held together by gravity and orbit a giant black hole
-milky way | the galaxy where our sun orbits
+Milky Way | the galaxy where our sun orbits
+spiral | a circular shape that winds inward
 light year | the distance that light travels in a year
 irregular | different from the normal way
 # Week 14 - Social
