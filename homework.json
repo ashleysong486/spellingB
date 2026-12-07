@@ -2,6 +2,31 @@
  "note": "Mon = Day 1, Wed = Day 2. Keys are dates (Korea time). Edit or ask Claude to update.",
  "days": {
   "2026-12-02": {
+   "week": 14,
+   "day": 2,
+   "title": "Week 14 · Day 2",
+   "bring": "Bring your laptop fully charged, and bring your charger.",
+   "items": [
+    "Science: Read pg. 434-435 and write a six-sentence summary.",
+    "Social: Read pg. 394-397 and write a six-sentence summary.",
+    "Science vocab in your binder: galaxy, Milky Way, light year, spiral, irregular.",
+    "Social vocab in your binder: capital resource, human resource, natural resource.",
+    "Writing: Hand-write one OREEEO paragraph about why people should come to your resort (Resort Advertising). No banned words."
+   ]
+  },
+  "2026-12-07": {
+   "week": 15,
+   "day": 1,
+   "title": "Week 15 · Day 1",
+   "bring": "Bring your Storytown textbook, and a laptop or tablet with the charger.",
+   "items": [
+    "Language: Write 8 sentences with correct grammar: 4 using comparatives and 4 using superlatives.",
+    "Storytown: Read pg. 296-297, 324-325, 356-371 (The Science Fair) and fill in the story chart.",
+    "Storytown vocab in your binder: sprinkle, expand, erupt, thorough, deliberation, grainy.",
+    "Writing: Print the phrases & clauses worksheet, diagram the 10 sentences, and give it to your teacher."
+   ]
+  },
+  "2026-12-09": {
    "week": 15,
    "day": 2,
    "title": "Week 15 · Day 2",
@@ -13,7 +38,7 @@
     "Writing: Add the Introduction and Conclusion to your Book Report. Fix grammar and do your teacher's rewrites. (Google Classroom)"
    ]
   },
-  "2026-12-07": {
+  "2026-12-14": {
    "week": 16,
    "day": 1,
    "title": "Week 16 · Day 1",
@@ -25,7 +50,7 @@
     "Writing: Choose your report for Presentation Day. Start your PPT (6 slides) and final essay (2 pages). (Google Classroom)"
    ]
   },
-  "2026-12-09": {
+  "2026-12-16": {
    "week": 16,
    "day": 2,
    "title": "Week 16 · Day 2",
@@ -38,7 +63,7 @@
     "Writing: Finish your Presentation PPT and turn it in. Check grammar and formal writing."
    ]
   },
-  "2026-12-14": {
+  "2026-12-21": {
    "week": 17,
    "day": 1,
    "title": "Week 17 · Day 1",
@@ -49,7 +74,7 @@
     "Writing: Read the article and paraphrase it in your own words (1 paragraph, hand-written)."
    ]
   },
-  "2026-12-16": {
+  "2026-12-23": {
    "week": 17,
    "day": 2,
    "title": "Week 17 · Day 2",
