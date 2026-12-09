@@ -218,7 +218,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 .hw .card{text-align:left;max-width:520px;max-height:86vh;overflow:auto}
 .hw h2{font:700 34px/1.05 Gaegu,cursive;color:var(--ink);margin:0 0 2px}
 .hw ol{padding-left:22px;margin:10px 0}.hw li{margin:0 0 8px}
-.hw .when{color:var(--soft);font-size:14px}
+.hw .when{color:var(--soft);font-size:14px}.hw .sched{font-size:15px;line-height:1.5}
 .hw textarea{width:100%;font:12px/1.4 ui-monospace,monospace;min-height:90px;border:2px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
 .hw .sep{border-top:2px dashed var(--line);margin:14px 0 10px}
 @media(max-width:600px){.hwbtn{font-size:14px;padding:0 10px;min-height:38px;flex:none!important}}
@@ -1014,17 +1014,36 @@ function sfinish(){
 const VAPID="BD_IEfpUsTgh64Hlt6nuSdcK-giLrlT1WYlDAAuIAuGU-WvCgPMNqOXWtfTsG5vwPJpGJX1mZGh6T6KlYfwld3M";
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 async function pushSub(){try{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(_){return null}}
+function schedInfo(C,today){
+  if(!C)return "";
+  const D=k=>new Date(k+"T00:00:00"),fmt=k=>D(k).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+  const add=(k,n)=>{const d=D(k);d.setDate(d.getDate()+n);return dkey(d)};
+  let now="",next="";
+  const I=C.intensive,b=(C.breaks||[]).find(x=>today>=x.from&&today<=x.to);
+  const nextCls=I?I.classes.find(c=>c[0]>=today):null;
+  if(b){now=`🏖️ <b>${esc(b.label)}</b> · no class ${esc(fmt(b.from))} – ${esc(fmt(b.to))}`;if(nextCls)next=`Next: Winter Intensive starts ${esc(fmt(nextCls[0]))} · ${esc(nextCls[1])}`}
+  else if(I&&today>=I.from&&today<=I.to){const wk=Math.floor((D(today)-D(I.from))/6048e5)+1;const tc=I.classes.find(c=>c[0]===today);
+    now=`❄️ <b>Winter Intensive · Week ${wk}</b>`+(tc?` · class today ${esc(tc[1])}`:"");
+    const nc=I.classes.find(c=>c[0]>today);next=nc?`Next class: ${esc(fmt(nc[0]))} · ${esc(nc[1])}`:`Regular class starts again ${esc(fmt(C.weeks.find(w=>w.mon>I.to).mon))}`;
+    if(I.bring)next+=`<br>🎒 ${esc(I.bring)}`}
+  else{const w=[...C.weeks].reverse().find(x=>x.mon<=today&&today<=add(x.mon,6));
+    if(!w){const nw=C.weeks.find(x=>x.mon>today);if(nw)now=`📅 Regular class starts again <b>${esc(fmt(nw.mon))}</b> (Week ${nw.week})`}
+    if(w){now=`📅 <b>Week ${w.week}</b> · ${esc(fmt(w.mon))} – ${esc(fmt(add(w.mon,4)))}`;const n=(C.notes||{})[w.week];if(n)now+=`<br>⚠️ ${esc(n)}`}
+    const nb=(C.breaks||[]).find(x=>x.from>today);if(nb&&w&&nb.from<=add(w.mon,13))next=`After Week ${w.week}: ${esc(nb.label)} ${esc(fmt(nb.from))} – ${esc(fmt(nb.to))}`}
+  const ev=(C.events||[]).find(e=>e[0]>=today&&e[0]<=add(today,21));
+  return now?`<div class="sched"><p style="margin:0">${now}</p>${next?`<p class="when" style="margin:4px 0 0">${next}</p>`:""}${ev&&!next?`<p class="when" style="margin:4px 0 0">${esc(fmt(ev[0]))}: ${esc(ev[1])}</p>`:""}</div><div class="sep"></div>`:"";
+}
 async function openHW(){
   const el=$("hw");el.hidden=false;el.innerHTML=`<div class="card"><p>Loading…</p></div>`;
   let H=null;try{H=await fetch("homework.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json())}catch(_){}
   const today=dkey(),keys=H?Object.keys(H.days).sort():[];
-  const k=keys.includes(today)?today:(keys.filter(x=>x>today)[0]||keys[keys.length-1]);
+  const k=keys.includes(today)?today:(keys.filter(x=>x>today)[0]||null);
   const d=k&&H.days[k];
   const when=k?new Date(k+"T00:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}):"";
   const canPush="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
   const sub=canPush?await pushSub():null;
   el.innerHTML=`<div class="card">
-    ${d?`<h2>${esc(d.title)}</h2><div class="when">${k===today?"Today · ":"Next · "}${esc(when)}</div>
+    ${schedInfo(H&&H.calendar,today)}${d?`<h2>${esc(d.title)}</h2><div class="when">${k===today?"Today · ":"Next · "}${esc(when)}</div>
     <ol>${d.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${d.bring?`<p style="margin:0"><b>🎒 ${esc(d.bring)}</b></p>`:""}`:`<h2>Homework</h2><p>No homework list yet.</p>`}
     <div class="sep"></div>
     <div id="hwPush">${!canPush?`<p class="when">This browser can't show alerts. Use Chrome and install the app.</p>`:sub?`<p style="margin:0 0 6px">🔔 Homework alerts are <b>on</b> (Mon &amp; Wed, 3 PM).</p><button id="hwCode">Show my alert code</button>`:`<p style="margin:0 0 6px">Get a reminder every Monday and Wednesday at 3 PM.</p><button class="main" id="hwOn">🔔 Turn on homework alerts</button>`}</div>
