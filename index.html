@@ -603,7 +603,7 @@ function setTab(t){
 let cq=[],ci=0,cHide=false,cShuf=true;
 function cready(){if(!WORDS.length){page.innerHTML=`<div class="end"><h2>Loading words…</h2><p>Connect to the internet once to get the ${LISTS[SET].name} words.</p></div>`;return}cq=cShuf?shuffle(WORDS):WORDS.slice();ci=0;cshow()}
 function cmark(t,w){const b=w.toLowerCase().replace(/(e|y)$/,"");const re=new RegExp("\\b("+b.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"\\s+")+"\\w*)","i");return esc(t).replace(re,"<b>$1</b>")}
-function csay(){try{const w=cq[ci];speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(D(w[0]));u.lang=voice?voice.lang:"en-US";u.rate=rate;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(_){}}
+function csay(){try{const w=cq[ci];speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(D(w[0]));u.lang=voice?voice.lang:"en-US";u.rate=.9;u.pitch=1;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(_){}}
 function cshow(){const w=cq[ci];const last=ci===cq.length-1;
   page.innerHTML=`<div class="fc-wrap"><div class="fc-top"><span>${ci+1} / ${cq.length}</span><label class="fc-opt"><input type="checkbox" id="cHideT" ${cHide?"checked":""}> Hide meaning</label><label class="fc-opt"><input type="checkbox" id="cShufT" ${cShuf?"checked":""}> Shuffle</label></div>
   <div class="fc" id="fc" tabindex="0"><div class="fc-w">${esc(D(w[0]))}<button class="fc-say" id="cSay" aria-label="Listen">🔊</button></div>
