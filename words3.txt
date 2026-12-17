@@ -1,69 +1,69 @@
 # Spelling 3 - Review Test words (Storytown, Social, Science · Gr.3-2)
-# 한 줄에 단어 하나:  단어 | 뜻
+# 한 줄에 단어 하나:  단어 | 뜻 | 예문 (예문은 없어도 돼요)
 # # 으로 시작하는 줄은 메모예요(게임에 안 나와요).
 
 # Storytown Review Test
-cunning | using smart and tricky ways to get what you want
-burden | a heavy load that is difficult to carry
-streak | to move very quickly from one place to another
-yanked | gave something a quick, hard pull
-permanently | forever, so it can not be moved or changed
-exclaimed | said something excitedly
-sedentary | sitting down most of the time
-fluttering | moving through the air lightly and quickly
-strands | thin threads, like the threads of a spiderweb
-clutter | a mess of things you do not really need
-inherit | to be given something by someone who used to own it
-shallow | not very deep
-erupt | to burst out, like lava from a volcano
-evidence | proof that something has happened
-generate | to make or produce something
-console | to comfort someone who is sad
-glance | to take a quick look at something
-shelter | something that protects you and keeps you safe
-sway | to move slowly back and forth
-deliberation | thought and talk that come before making a decision
+cunning | using smart and tricky ways to get what you want | The cunning fox tricked the crow into dropping its cheese.
+burden | a heavy load that is difficult to carry | Carrying all the heavy books was a big burden.
+streak | to move very quickly from one place to another | The cat streaked across the yard after the bird.
+yanked | gave something a quick, hard pull | Tom yanked the rope as hard as he could.
+permanently | forever, so it can not be moved or changed | The marker stained my shirt permanently.
+exclaimed | said something excitedly | "We won!" Mia exclaimed.
+sedentary | sitting down most of the time | Sitting at a desk all day is a sedentary job.
+fluttering | moving through the air lightly and quickly | A butterfly was fluttering over the flowers.
+strands | thin threads, like the threads of a spiderweb | The spider spun long strands of silk.
+clutter | a mess of things you do not really need | My desk is full of clutter, so I can't find my pencil.
+inherit | to be given something by someone who used to own it | She will inherit her grandma's old piano.
+shallow | not very deep | Little kids play in the shallow part of the pool.
+erupt | to burst out, like lava from a volcano | The volcano could erupt at any time.
+evidence | proof that something has happened | The muddy footprints were evidence that the dog came inside.
+generate | to make or produce something | Wind turbines generate electricity.
+console | to comfort someone who is sad | I tried to console my friend when she lost her cat.
+glance | to take a quick look at something | He took a quick glance at the clock.
+shelter | something that protects you and keeps you safe | We found shelter under a big tree when it rained.
+sway | to move slowly back and forth | The tall trees sway in the wind.
+deliberation | thought and talk that come before making a decision | After long deliberation, we picked the blue team name.
 
 # Social Review Test
-migrate | to move from one place to another, even within your own country
-diverse | different; having many different kinds
-volunteer | a person who chooses to work without getting paid
-Congress | the part of the U.S. government that makes laws
-territory | land that belongs to a government but is not a state or a colony
-anthem | a song of patriotism, like a national song
-patriotic symbol | something that stands for the ideas people believe in
-responsibility | a duty; something you must do because it is important
-Parliament | the part of Canada's government that makes laws
-jury | a group of people who decide whether a person has broken a law
-monument | something built to honor a person or an event in history
-consequence | something that happens because of what a person does
-worship | to pray together
-slavery | a system under which people have no choices
-authority | the right to give orders and make decisions for a community
-barter | to trade without using money
-representative | a person chosen to act or speak for a group of people
-prejudice | an unfair feeling of hate or dislike for a group of people
-population density | the number of people living in an area of a certain size
-settler | one of the first people to live in a new community
+migrate | to move from one place to another, even within your own country | Some families migrate to big cities to find jobs.
+diverse | different; having many different kinds | Our school is diverse, with students from many countries.
+volunteer | a person who chooses to work without getting paid | My mom is a volunteer at the library.
+Congress | the part of the U.S. government that makes laws | Congress makes the laws for the United States.
+territory | land that belongs to a government but is not a state or a colony | Guam is a U.S. territory, not a state.
+anthem | a song of patriotism, like a national song | We stood up when the national anthem played.
+patriotic symbol | something that stands for the ideas people believe in | The flag is a patriotic symbol of our country.
+responsibility | a duty; something you must do because it is important | Feeding the dog is my responsibility.
+Parliament | the part of Canada's government that makes laws | Parliament makes the laws in Canada.
+jury | a group of people who decide whether a person has broken a law | The jury decided the man did not break the law.
+monument | something built to honor a person or an event in history | The monument was built to honor a brave hero.
+consequence | something that happens because of what a person does | Being late for class has a consequence.
+worship | to pray together | People worship together in churches and temples.
+slavery | a system under which people have no choices | Slavery is a system where people have no choices or freedom.
+authority | the right to give orders and make decisions for a community | The principal has the authority to make school rules.
+barter | to trade without using money | Long ago, people would barter fish for bread.
+representative | a person chosen to act or speak for a group of people | Our class chose a representative to speak for us.
+prejudice | an unfair feeling of hate or dislike for a group of people | Prejudice is not fair to anyone.
+population density | the number of people living in an area of a certain size | Seoul has a very high population density.
+settler | one of the first people to live in a new community | The first settlers built small houses near the river.
 
 # Science Review Test
-glacier | a huge sheet or block of moving ice
-volume | the amount of space that matter takes up
-weather | what is happening in the air at a certain place and time
-temperature | how hot or cold something is
-physical property | anything you can observe about an object with your senses
-fresh water | water that has very little salt in it
-anemometer | a weather tool that measures wind speed
-condensation | when water vapor changes into liquid water
-axis | an invisible line through the center of Earth from the North Pole to the South Pole
-atmosphere | the air around Earth
-evaporation | when liquid water changes into water vapor
-density | the mass of matter compared to its volume
-oxygen | a gas all living things need, which plants give off into the air
-precipitation | rain, snow, sleet, or hail
-revolution | the movement of Earth one time around the sun
-water cycle | water moving from land to rivers, the ocean, the air, and back to land
-rotation | the spinning of Earth, which takes 24 hours
-constellation | a group of stars that looks like an animal, a person, or an object
-groundwater | a supply of water under the ground
-orbit | the path a planet takes around the sun, or a moon around a planet
+glacier | a huge sheet or block of moving ice | A glacier moves very slowly down the mountain.
+volume | the amount of space that matter takes up | The volume of the box is the space inside it.
+weather | what is happening in the air at a certain place and time | The weather today is sunny and warm.
+temperature | how hot or cold something is | The temperature dropped below zero last night.
+physical property | anything you can observe about an object with your senses | Color is a physical property of an apple.
+fresh water | water that has very little salt in it | Lakes and rivers have fresh water.
+anemometer | a weather tool that measures wind speed | The anemometer spun fast in the strong wind.
+condensation | when water vapor changes into liquid water | Condensation makes water drops form on a cold glass.
+axis | an invisible line through the center of Earth from the North Pole to the South Pole | The Earth spins around its axis.
+atmosphere | the air around Earth | The atmosphere is the air around the Earth.
+evaporation | when liquid water changes into water vapor | Evaporation turns puddles into water vapor on sunny days.
+density | the mass of matter compared to its volume | Oil floats on water because it has a lower density.
+oxygen | a gas all living things need, which plants give off into the air | We need oxygen to breathe.
+precipitation | rain, snow, sleet, or hail | Rain and snow are kinds of precipitation.
+revolution | the movement of Earth one time around the sun | One revolution of Earth around the sun takes a year.
+water cycle | water moving from land to rivers, the ocean, the air, and back to land | Rain is one part of the water cycle.
+rotation | the spinning of Earth, which takes 24 hours | Earth's rotation gives us day and night.
+constellation | a group of stars that looks like an animal, a person, or an object | The Big Dipper is a famous constellation.
+groundwater | a supply of water under the ground | Wells bring up groundwater from under the ground.
+orbit | the path a planet takes around the sun, or a moon around a planet | The moon's orbit goes around the Earth.
