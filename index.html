@@ -247,6 +247,9 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 .fc-d{font-size:20px;line-height:1.4;margin:0}.fc-e{font-size:18px;line-height:1.45;margin:0;color:var(--soft);font-style:italic}.fc-e b{color:var(--ink,#222);font-style:normal}
 .fc-back.hid{display:none}.fc-tap{color:var(--soft);font-size:15px;margin:auto 0 0}
 .fc-nav{justify-content:space-between}.fc-nav button{min-width:120px}
+.fc-rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}.fc-rec button{font:600 15px var(--ui,system-ui);border:2px solid var(--ink,#222);border-radius:999px;padding:6px 14px;background:var(--paper,#fff);cursor:pointer;min-height:40px}
+.fc-rec .rc{background:#d9483b;color:#fff;border-color:#d9483b}.fc-rec .rc.on{animation:fcp 1s infinite}@keyframes fcp{50%{opacity:.55}}
+.fc-takes{display:flex;flex-direction:column;gap:6px;width:100%}.fc-takes div{display:flex;gap:8px;align-items:center;font:13px var(--ui,system-ui);color:var(--soft)}.fc-takes audio{height:36px;flex:1;min-width:0}
 .fc-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.08);overflow:hidden}.fc-bar i{display:block;height:100%;background:#d9483b}
 </style>
 </head>
@@ -591,11 +594,11 @@ function records(){
 }
 let tab="test",pq=[],pi=0,ptimes=[],ptypos=0,pStart=0,plen=0;
 function setTab(t){
-  tab=t;stopClock();cur=null;try{speechSynthesis.cancel()}catch(_){}
+  tab=t;stopClock();cur=null;try{cstop(true)}catch(_){}try{speechSynthesis.cancel()}catch(_){}
   document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
   $("modes").style.display=t==="test"?"":"none";$("sets").style.display=t==="grammar"||t==="records"?"none":"";$("hero").style.display=t==="test"||t==="grammar"||t==="cards"?"none":"";stopRec();if(t!=="test")renderHero();
   document.querySelector(".vrow").style.display=t==="records"||t==="grammar"?"none":"";document.querySelector(".note").style.display=t==="grammar"?"none":"";$("scoreRow").style.display=t==="test"?"":"none";
-  $("sub").textContent=t==="cards"?"Flip through the words. Read the meaning and the example, and listen to each word.":t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="speak"?"Spell the word, then say your own sentence with it. Get it right and a friend hops in!":t==="grammar"?"Practice grammar: articles (a, an, the) and phrases & clauses.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
+  $("sub").textContent=t==="cards"?"Flip through the words. Read the meaning and the example. Listen to the sentence, then read it and record yourself.":t==="test"?"Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.":t==="speak"?"Spell the word, then say your own sentence with it. Get it right and a friend hops in!":t==="grammar"?"Practice grammar: articles (a, an, the) and phrases & clauses.":t==="records"?"See how many days you practiced and how you are getting faster.":`Type each word two times: first by looking, then from memory. All ${PWORDS.length} practice words, mixed up!`;
   if(t==="test")ready();else if(t==="cards")cready();else if(t==="records"){calM=null;records()}else if(t==="grammar")gready();else if(t==="speak")sready();else pready();
 }
 let cq=[],ci=0,cHide=false,cShuf=true;
@@ -605,20 +608,45 @@ function csay(){try{const w=cq[ci];speechSynthesis.cancel();const u=new SpeechSy
 function cshow(){const w=cq[ci];const last=ci===cq.length-1;
   page.innerHTML=`<div class="fc-wrap"><div class="fc-top"><span>${ci+1} / ${cq.length}</span><label class="fc-opt"><input type="checkbox" id="cHideT" ${cHide?"checked":""}> Hide meaning</label><label class="fc-opt"><input type="checkbox" id="cShufT" ${cShuf?"checked":""}> Shuffle</label></div>
   <div class="fc" id="fc" tabindex="0"><div class="fc-w">${esc(D(w[0]))}<button class="fc-say" id="cSay" aria-label="Listen">🔊</button></div>
-  <div class="fc-back ${cHide?"hid":""}" id="cBack"><p class="fc-d">${esc(w[1]||"")}</p>${w[2]?`<p class="fc-e">${cmark(w[2],w[0])}</p>`:""}</div>
+  <div class="fc-back ${cHide?"hid":""}" id="cBack"><p class="fc-d">${esc(w[1]||"")}</p>${w[2]?`<p class="fc-e">${cmark(w[2],w[0])}</p><div class="fc-rec" id="cRec"><button id="cEx">🔊 Listen</button><button class="rc" id="cRc">● Record</button><div class="fc-takes" id="cTakes"></div></div>`:""}</div>
   ${cHide?`<p class="fc-tap" id="cTap">Tap the card to see the meaning</p>`:""}</div>
   <div class="row fc-nav"><button id="cPrev" ${ci?"":"disabled"}>◀ Back</button><button class="main" id="cNext">${last?"Start again":"Next ▶"}</button></div>
   <div class="fc-bar"><i style="width:${Math.round((ci+1)/cq.length*100)}%"></i></div></div>`;
   const reveal=()=>{const b=$("cBack");if(b&&b.classList.contains("hid")){b.classList.remove("hid");const t=$("cTap");if(t)t.remove();return true}return false};
-  $("fc").onclick=e=>{if(e.target.closest("#cSay"))return;reveal()};
+  $("fc").onclick=e=>{if(e.target.closest("#cSay")||e.target.closest("#cRec"))return;reveal()};
+  if(w[2]){$("cEx").onclick=()=>csayEx(w[2]);$("cRc").onclick=()=>crec(w);ctakes(w)}
   $("cSay").onclick=csay;
-  $("cPrev").onclick=()=>{if(ci){ci--;cshow()}};
-  $("cNext").onclick=()=>{if(last)cready();else{ci++;cshow()}};
+  $("cPrev").onclick=()=>{if(ci){cstop(true);ci--;cshow()}};
+  $("cNext").onclick=()=>{cstop(true);if(last)cready();else{ci++;cshow()}};
   $("cHideT").onchange=e=>{cHide=e.target.checked;cshow()};
   $("cShufT").onchange=e=>{cShuf=e.target.checked;cready()};
-  let x0=null;$("fc").ontouchstart=e=>{x0=e.touches[0].clientX};$("fc").ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){if(dx<0)$("cNext").click();else $("cPrev").click()}};
+  let x0=null;$("fc").ontouchstart=e=>{x0=e.target.closest("#cRec")?null:e.touches[0].clientX};$("fc").ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){if(dx<0)$("cNext").click();else $("cPrev").click()}};
   csay();
 }
+
+/* ---------- Cards: read the example aloud and record (last 2 kept per word) ---------- */
+const CMAX=2;let cdbP=null,cmr=null,cchunks=[],cstream=null,cdrop=false;
+function cdb(){if(!cdbP)cdbP=new Promise((ok,no)=>{const r=indexedDB.open("spell-rec",1);r.onupgradeneeded=()=>{const st=r.result.createObjectStore("takes",{keyPath:"id",autoIncrement:true});st.createIndex("k","k")};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});return cdbP}
+const ckey=w=>SET+"|"+w[0].toLowerCase();
+async function cget(k){const db=await cdb();return new Promise(ok=>{const q=db.transaction("takes").objectStore("takes").index("k").getAll(k);q.onsuccess=()=>ok(q.result.sort((a,b)=>b.ts-a.ts));q.onerror=()=>ok([])})}
+async function cput(k,blob){const db=await cdb();await new Promise(ok=>{const tx=db.transaction("takes","readwrite");tx.objectStore("takes").add({k,ts:Date.now(),blob});tx.oncomplete=ok;tx.onerror=ok});const all=await cget(k);if(all.length>CMAX){const tx=db.transaction("takes","readwrite");all.slice(CMAX).forEach(t=>tx.objectStore("takes").delete(t.id))}}
+async function cdel(id){const db=await cdb();await new Promise(ok=>{const tx=db.transaction("takes","readwrite");tx.objectStore("takes").delete(id);tx.oncomplete=ok;tx.onerror=ok})}
+async function ctakes(w){const box=$("cTakes");if(!box)return;let t=[];try{t=await cget(ckey(w))}catch(_){}if($("cTakes")!==box)return;
+  box.querySelectorAll("audio").forEach(a=>URL.revokeObjectURL(a.src));
+  box.innerHTML=t.map((x,i)=>`<div><span>${i?"Before":"Latest"}</span><audio controls preload="metadata" src="${URL.createObjectURL(x.blob)}"></audio><button data-id="${x.id}" aria-label="Delete">✕</button></div>`).join("");
+  box.onclick=async e=>{const b=e.target.closest("button[data-id]");if(!b)return;await cdel(+b.dataset.id);ctakes(w)}}
+function csayEx(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:"en-US";u.rate=.85;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(_){}}
+function cstop(drop){cdrop=!!drop;try{if(cmr&&cmr.state!=="inactive")cmr.stop();else if(cstream){cstream.getTracks().forEach(t=>t.stop());cstream=null}}catch(_){}}
+async function crec(w){const b=$("cRc");
+  if(cmr&&cmr.state==="recording"){cstop(false);return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){alert("This browser cannot record. Please use Chrome.");return}
+  try{speechSynthesis.cancel()}catch(_){}
+  try{cstream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(_){alert("Please allow the microphone to record.");return}
+  cchunks=[];cdrop=false;const k=ckey(w);cmr=new MediaRecorder(cstream);
+  cmr.ondataavailable=e=>{if(e.data&&e.data.size)cchunks.push(e.data)};
+  cmr.onstop=async()=>{cstream&&cstream.getTracks().forEach(t=>t.stop());cstream=null;const bb=$("cRc");if(bb){bb.classList.remove("on");bb.textContent="● Record"}
+    if(cdrop||!cchunks.length)return;await cput(k,new Blob(cchunks,{type:cmr.mimeType||"audio/webm"}));if(cq[ci]===w)ctakes(w)};
+  cmr.start();b.classList.add("on");b.textContent="■ Stop"}
 document.addEventListener("keydown",e=>{if(tab!=="cards"||!$("fc")||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"){e.preventDefault();$("cNext").click()}else if(e.key==="ArrowLeft"){e.preventDefault();$("cPrev").click()}else if(e.key===" "){e.preventDefault();const b=$("cBack");if(b&&b.classList.contains("hid"))$("fc").click();else $("cNext").click()}});
 function pready(){
   const b=store.get(K("spell_pbest"),null);
