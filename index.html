@@ -250,7 +250,8 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>
   <div class="sets" id="sets" role="group" aria-label="Word list">
     <button data-s="1">Spelling 1</button>
-    <button data-s="2">Spelling 2 · School<span class="lg"> words</span></button>
+    <button data-s="2">Spelling 2<span class="lg"> · School words</span></button>
+    <button data-s="3">Spelling 3<span class="lg"> · Review test</span></button>
     <button class="hwbtn" id="hwBtn" aria-label="Homework">📋 Homework</button>
   </div>
   <div class="tabs" id="tabs" role="tablist">
@@ -286,7 +287,7 @@ let WORDS=[["architecture","the art of designing buildings"],["burglar","a perso
 let SKIP_PRACTICE=["architecture","burglar","defeat","develop","priceless","scattered","suspicious","treaty","achievement","excitedly"];
 let PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));
 let SET="1";
-const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 1"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"}};
+const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 1"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"},"3":{W:[],S:[],file:"words3.txt",name:"Spelling 3"}};
 const K=k=>SET==="1"?k:k+"_"+SET;
 function useWords(){const L=LISTS[SET];WORDS=L.W;SKIP_PRACTICE=L.S;const kn=store.get(K("spell_known"),[]);PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0])&&!kn.includes(w[0]));if(!PWORDS.length&&!WORDS.every(w=>kn.includes(w[0])))PWORDS=WORDS.filter(w=>!kn.includes(w[0]))}
 const DISP={"m.d. degree":"M.D. degree"};const D=w=>DISP[w]||w;
@@ -304,7 +305,7 @@ function applyCounts(){
   const a=document.querySelector('#modes button[data-m="all"]');if(a)a.textContent=`All ${WORDS.length} words`;
   const n=document.querySelector(".note");if(n)n.textContent=`${LISTS[SET].name}: ${WORDS.length} words.${PWORDS.length!==WORDS.length?` Practice uses ${PWORDS.length} of them.`:""}`;
   document.querySelectorAll("#sets button").forEach(b=>b.classList.toggle("on",b.dataset.s===SET));
-  const sb=document.querySelector('#tabs [data-t="speak"]');if(sb)sb.style.display=SET==="2"?"":"none";
+  const sb=document.querySelector('#tabs [data-t="speak"]');if(sb)sb.style.display=SET!=="1"?"":"none";
 }
 const $=id=>document.getElementById(id);
 const page=$("page");
@@ -1070,14 +1071,14 @@ $("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b&
 updateMissBtn();
 function ready(){page.innerHTML=`<div class="end"><h2>Ready?</h2><p>Tap the speaker button to hear the word.<br>No sound? Turn off silent mode.<br>If the voice sounds robotic, pick another one in the Voice menu.</p><div class="row"><button class="main" id="begin">Start</button></div></div>`;
 $("begin").onclick=()=>start(mode);}
-SET=store.get("spell_set","1");if(SET!=="1"&&SET!=="2")SET="1";useWords();ready();applyCounts();updateMissBtn();
-for(const k of ["1","2"])fetch(LISTS[k].file,{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+SET=store.get("spell_set","1");if(!LISTS[SET])SET="1";useWords();ready();applyCounts();updateMissBtn();
+for(const k of ["1","2","3"])fetch(LISTS[k].file,{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
   const [W,S]=parseWords(t);if(W.length<1)return;
   LISTS[k].W=W;LISTS[k].S=S;if(k===SET){useWords();applyCounts();updateMissBtn()}
 }).catch(()=>{});
 $("sets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.s===SET)return;
   SET=b.dataset.s;store.set("spell_set",SET);useWords();applyCounts();updateMissBtn();
-  if(tab==="test"||tab==="practice")setTab(tab);else if(tab==="speak")setTab(SET==="2"?"speak":"test")});
+  if(tab==="test"||tab==="practice")setTab(tab);else if(tab==="speak")setTab(SET!=="1"?"speak":"test")});
 document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT"&&innerWidth<=600)setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)});
 }
 </script>
