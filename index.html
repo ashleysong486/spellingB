@@ -263,7 +263,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   </div>
   <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>
   <div class="sets" id="sets" role="group" aria-label="Word list">
-    <button data-s="1">Spelling 1</button>
+    <button data-s="1">Spelling 4930</button>
     <button data-s="2"><span class="lg">Spelling 2 · </span>School<span class="lg"> words</span></button>
     <button data-s="3"><span class="lg">Spelling 3 · </span>Review<span class="lg"> test</span></button>
   </div>
@@ -301,7 +301,7 @@ let WORDS=[["architecture","the art of designing buildings"],["burglar","a perso
 let SKIP_PRACTICE=["architecture","burglar","defeat","develop","priceless","scattered","suspicious","treaty","achievement","excitedly"];
 let PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));
 let SET="1";
-const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 1"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"},"3":{W:[],S:[],file:"words3.txt",name:"Spelling 3"}};
+const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 4930"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"},"3":{W:[],S:[],file:"words3.txt",name:"Spelling 3"}};
 const K=k=>SET==="1"?k:k+"_"+SET;
 function useWords(){const L=LISTS[SET];WORDS=L.W;SKIP_PRACTICE=L.S;const kn=store.get(K("spell_known"),[]);PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0])&&!kn.includes(w[0]));if(!PWORDS.length&&!WORDS.every(w=>kn.includes(w[0])))PWORDS=WORDS.filter(w=>!kn.includes(w[0]))}
 const DISP={"m.d. degree":"M.D. degree"};const D=w=>DISP[w]||w;
