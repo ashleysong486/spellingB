@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gr.3-2 Review Tests</title>
+<style>
+:root{--ink:#222;--soft:#666;--paper:#fff;--bg:#f2efe8;--red:#d9483b;--green:#2f8a4e;--blue:#1d4f9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{font:700 16px inherit;font-family:inherit;border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:8px 18px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff}
+.sheet{background:var(--paper);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:28px 30px 34px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+.head h1{font-size:24px;margin:0}
+.head .name{font-weight:600}.head .name span{display:inline-block;min-width:120px;border-bottom:1px solid var(--ink);color:var(--blue);font-family:"Comic Sans MS","Segoe Print",cursive;padding:0 6px}
+.score{font:700 22px Georgia,serif;color:var(--red);border:2px solid var(--red);border-radius:50%;padding:6px 12px;display:none}
+.bank{border:2px solid var(--ink);padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-bottom:20px}
+.bank span{font-weight:600;cursor:default;transition:.2s}
+.bank span.used{text-decoration:line-through;text-decoration-thickness:2px;color:#aaa}
+ol{list-style:none;padding:0;margin:0}
+li{display:flex;gap:8px;padding:7px 0;align-items:baseline}
+li .n{font-weight:700;min-width:30px;flex:none}
+li .q{flex:1}
+input.a{font:inherit;font-family:"Comic Sans MS","Segoe Print",cursive;color:var(--blue);border:0;border-bottom:2px solid var(--ink);background:transparent;width:13em;max-width:100%;padding:0 4px;outline:none}
+input.a:focus{background:#fff8d6}
+li.ok input.a{border-color:var(--green);color:var(--green)}
+li.no input.a{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.fix{display:none;color:var(--green);font-weight:700;margin-left:6px;white-space:nowrap}
+li.no.show .fix{display:inline}
+.mark{flex:none;width:26px;text-align:center;font-weight:700}
+li.ok .mark{color:var(--green)}li.ok .mark::before{content:"○"}
+li.no .mark{color:var(--red)}li.no .mark::before{content:"✓"}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.bar button{font:700 16px inherit;font-family:inherit;border:2px solid var(--ink);border-radius:12px;padding:10px 18px;background:var(--paper);cursor:pointer}
+.bar button.main{background:var(--red);border-color:var(--red);color:#fff}
+.msg{margin-top:14px;font-weight:600}
+.best{color:var(--soft);font-size:14px;margin-top:6px}
+@media(max-width:560px){.sheet{padding:18px 14px 24px}input.a{width:10em}}
+@media print{.tabs,.bar,.msg,.best{display:none}body{background:#fff}.sheet{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+<script>
+/* Each question: text with ___ where the blank goes; a = answers (first is the main one). */
+const TESTS={
+sto:{title:"Story Town Review Test (Gr.3-2)",
+bank:["sway","yanked","inherit","deliberation","shelter","cunning","exclaimed","erupt","burden","sedentary","evidence","shallow","console","permanently","streak","strands","fluttering","glance","clutter","generates"],
+qs:[
+["Someone who is ___ uses smart and tricky ways to get what he or she wants.",["cunning"]],
+["A ___ is a heavy load that is difficult to carry.",["burden"]],
+["To ___ is to move very quickly from one place to another.",["streak"]],
+["If you ___ something, you gave it a quick, hard pull.",["yanked"]],
+["The statue was set in the ground ___ so that it could not be moved.",["permanently"]],
+["If you ___ something, you said it excitedly.",["exclaimed"]],
+["If you have a ___ job or lifestyle, you are sitting down most of the time.",["sedentary"]],
+["When something moves through the air lightly and quickly, it is ___.",["fluttering"]],
+["It is difficult to see the ___ of a spiderweb.",["strands"]],
+["If a place such as your desk or your room has ___, it is messy and full of things you do not really need.",["clutter"]],
+["When you ___ something, you have been given something by someone who used to own it.",["inherit"]],
+["Something ___ is not very deep.",["shallow"]],
+["Lava will ___ when the pressure inside the volcano becomes too great.",["erupt"]],
+["___ is proof that something has happened.",["evidence"]],
+["To ___ something is to produce it.",["generate","generates"]],
+["My friends tried to ___ me after I lost the race.",["console"]],
+["When you are ___ at something, you are taking a quick look at it.",["glancing","glance"]],
+["Something that ___ you protects you and keeps you safe.",["shelters","shelter"]],
+["The branches ___ back and forth in the breeze.",["sway"]],
+["___ is thought and discussion that comes before making a decision.",["deliberation"]]]},
+soc:{title:"Gr.3-2 Social Review Test",
+bank:["volunteer","patriotic symbol","responsibility","jury","consequence","authority","Congress","representative","monument","anthem","Parliament","prejudice","migrate","population density","diverse","worship","barter","settler","territory","slavery"],
+qs:[
+["People also ___, or move, within their own country.",["migrate"]],
+["Different customs make communities in the United States ___ or different.",["diverse"]],
+["A person who chooses to work without getting paid. ___",["volunteer"]],
+["___ is the legislative branch of the national government.",["congress"]],
+["A ___ is land that belongs to a government but is not a state or a colony.",["territory"]],
+["His poem later became the national ___ or song of patriotism.",["anthem"]],
+["Something that stands for the ideas in which people believe. ___",["patriotic symbol"]],
+["A ___ is a duty, or something a person must do because it is necessary or important.",["responsibility"]],
+["The legislative branch of Canada's government. ___",["parliament"]],
+["A ___ is a group of people who meet to decide whether a person has broken a law.",["jury"]],
+["A ___ is built to honor a person or an event in history.",["monument"]],
+["A ___ is something that happens because of what a person does.",["consequence"]],
+["Communities have special places where people can ___, or pray, together.",["worship"]],
+["A system under which people have no choices. ___",["slavery"]],
+["The right given to leaders to give orders, make decisions, and take action for a community. ___",["authority"]],
+["To trade without using money. ___",["barter"]],
+["A ___ is a person chosen by a group of people to act or speak for them.",["representative"]],
+["___ is the unfair feeling of hate or dislike for people of a certain group, race, or religion.",["prejudice"]],
+["___ is the number of people living in an area of a certain size, such as 1 square mile.",["population density"]],
+["A ___ is one of the first people to live in a new community.",["settler"]]]},
+sci:{title:"Gr.3-2 Science Review Test",
+bank:["fresh water","glacier","groundwater","condensation","evaporation","precipitation","water cycle","atmosphere","oxygen","weather","temperature","anemometer","axis","rotation","revolution","orbit","constellation","physical property","volume","density"],
+qs:[
+["A huge sheet or block of moving ice. ___",["glacier"]],
+["The amount of space that matter takes up. ___",["volume"]],
+["What is happening in the atmosphere at a certain place and time. ___",["weather"]],
+["The measure of how hot or cold something is. ___",["temperature"]],
+["Anything that you can observe about an object by using one or more of your senses. ___",["physical property"]],
+["Water that has very little salt in it. ___",["fresh water","freshwater"]],
+["A weather instrument that measures wind speed. ___",["anemometer"]],
+["The process by which water vapor changes into liquid water. ___",["condensation"]],
+["A line—which you cannot see—that runs through the center of Earth from the North Pole to the South Pole. ___",["axis"]],
+["The air around Earth. ___",["atmosphere"]],
+["The process by which liquid water changes into water vapor. ___",["evaporation"]],
+["The mass of matter compared to its volume. ___",["density"]],
+["A gas that all living things need and that plants give off into the air. ___",["oxygen"]],
+["Rain, snow, sleet, or hail. ___",["precipitation"]],
+["The movement of Earth one time around the sun. ___",["revolution"]],
+["The movement of water from Earth's land, through rivers toward the ocean, to the air, and back to the land. ___",["water cycle"]],
+["The spinning of Earth takes 24 hours. ___",["rotation"]],
+["A group of stars that appears to form the shape of an animal, a person, or an object. ___",["constellation"]],
+["An underground supply of water. ___",["groundwater","ground water"]],
+["The path a planet takes as it revolves around the sun or that a moon takes as it revolves around a planet. ___",["orbit"]]]}
+};
+const ORDER=[["sto","Story Town"],["soc","Social"],["sci","Science"]];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>s.toLowerCase().replace(/[.,!?]+$/,"").replace(/\s+/g," ").trim();
+let cur=store.get("rt-tab","sto");
+
+function tabs(){document.getElementById("tabs").innerHTML=ORDER.map(([k,n])=>`<button data-k="${k}" class="${k===cur?"on":""}">${n}</button>`).join("");}
+document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.k;store.set("rt-tab",cur);tabs();render()};
+
+function render(){
+  const T=TESTS[cur],saved=store.get("rt-"+cur,{}),best=store.get("rt-best-"+cur,null);
+  const qs=T.qs.map(([q,a],i)=>{
+    const inp=`<input class="a" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(saved[i]||"")}"><span class="fix">${esc(a[0])}</span>`;
+    const parts=q.split("___");
+    return `<li id="q${i}"><span class="n">${i+1}.</span><span class="q">${esc(parts[0])}${inp}${esc(parts[1]||"")}</span><span class="mark"></span></li>`}).join("");
+  document.getElementById("sheet").innerHTML=`
+  <div class="head"><h1>${T.title}</h1><div class="score" id="score"></div><div class="name">Name: <span>Judith</span></div></div>
+  <div class="bank" id="bank">${T.bank.map(w=>`<span data-w="${esc(norm(w))}">${esc(w)}</span>`).join("")}</div>
+  <ol>${qs}</ol>
+  <div class="bar"><button class="main" id="check">Check my answers</button><button id="redo" style="display:none">Try the wrong ones again</button><button id="show" style="display:none">Show answers</button><button id="clear">Start over</button></div>
+  <div class="msg" id="msg"></div>
+  <div class="best" id="best">${best!=null?`Best score: ${best} / 20`:""}</div>`;
+  const ins=[...document.querySelectorAll("input.a")];
+  ins.forEach((el,i)=>{
+    el.oninput=()=>{const s=store.get("rt-"+cur,{});s[i]=el.value;store.set("rt-"+cur,s);el.closest("li").classList.remove("ok","no","show");crossOut()};
+    el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();(ins[i+1]||document.getElementById("check")).focus()}};
+  });
+  document.getElementById("check").onclick=check;
+  document.getElementById("clear").onclick=()=>{if(!confirm("Erase all your answers on this test?"))return;store.set("rt-"+cur,{});render()};
+  document.getElementById("show").onclick=()=>document.querySelectorAll("li.no").forEach(l=>l.classList.add("show"));
+  document.getElementById("redo").onclick=()=>{const s=store.get("rt-"+cur,{});let first=null;
+    document.querySelectorAll("li.no").forEach(l=>{const el=l.querySelector("input");el.value="";delete s[el.dataset.i];l.classList.remove("no","show");if(!first)first=el});
+    store.set("rt-"+cur,s);crossOut();document.getElementById("score").style.display="none";document.getElementById("msg").textContent="";
+    document.getElementById("redo").style.display=document.getElementById("show").style.display="none";if(first)first.focus()};
+  crossOut();
+}
+function crossOut(){
+  const typed=new Set([...document.querySelectorAll("input.a")].map(e=>norm(e.value)).filter(Boolean));
+  document.querySelectorAll("#bank span").forEach(s=>{const w=s.dataset.w;s.classList.toggle("used",typed.has(w)||typed.has(w.replace(/s$/,""))||typed.has(w+"s"))});
+}
+function check(){
+  const T=TESTS[cur];let ok=0,empty=0;
+  document.querySelectorAll("input.a").forEach(el=>{const i=+el.dataset.i,li=el.closest("li"),v=norm(el.value);
+    li.classList.remove("ok","no","show");if(!v)empty++;
+    if(v&&T.qs[i][1].map(norm).includes(v)){li.classList.add("ok");ok++}else li.classList.add("no")});
+  const sc=document.getElementById("score");sc.textContent=`${ok}/20`;sc.style.display="block";
+  const best=store.get("rt-best-"+cur,null);if(best==null||ok>best){store.set("rt-best-"+cur,ok);document.getElementById("best").textContent=`Best score: ${ok} / 20`}
+  const wrong=20-ok;
+  document.getElementById("msg").textContent=ok===20?"Perfect! All 20 are right! 🎉":`${ok} right, ${wrong} to fix.${empty?` (${empty} blank)`:""} Try the wrong ones again, then check.`;
+  document.getElementById("redo").style.display=document.getElementById("show").style.display=wrong?"":"none";
+  const f=document.querySelector("li.no");if(f)f.scrollIntoView({behavior:"smooth",block:"center"});
+}
+tabs();render();
+</script>
+</body>
+</html>
