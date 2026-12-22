@@ -216,6 +216,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 .sent li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .sent li b{font:22px "Patrick Hand",cursive;margin-right:6px}
 @media(max-width:600px){.spk-w{font-size:40px}.mic{width:76px;height:76px}.mic svg{width:34px;height:34px}.said{font-size:21px;min-height:70px}}
+.rtbtn{display:inline-flex;align-items:center;padding:0 14px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;background:var(--paper)!important}.rtbtn+.hwbtn{margin-left:0}
 .hwbtn{margin-left:auto;border-radius:999px;min-height:40px;font-weight:700;background:var(--hi)}
 .hw .card{text-align:left;max-width:520px;max-height:86vh;overflow:auto}
 .hw h2{font:700 34px/1.05 Gaegu,cursive;color:var(--ink);margin:0 0 2px}
@@ -262,6 +263,7 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
 <div id="hw" class="evo hw" hidden></div>
 <div class="wrap">
   <div class="topbar"><h1>Spelling Practice</h1>
+    <a class="hwbtn rtbtn" href="review-test.html">📝 Review Test</a>
     <button class="hwbtn" id="hwBtn" aria-label="Homework">📋 Homework</button>
   </div>
   <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>

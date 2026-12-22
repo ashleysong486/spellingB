@@ -9,6 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+.back{display:inline-block;margin-bottom:10px;font-weight:700;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:6px 14px;background:var(--paper)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{font:700 16px inherit;font-family:inherit;border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:8px 18px;cursor:pointer}
 .tabs button.on{background:var(--ink);color:#fff}
@@ -44,6 +45,7 @@ li.no .mark{color:var(--red)}li.no .mark::before{content:"✓"}
 </head>
 <body>
 <div class="wrap">
+  <a class="back" href="./">← Spelling app</a>
   <div class="tabs" id="tabs"></div>
   <div class="sheet" id="sheet"></div>
 </div>

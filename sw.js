@@ -1,4 +1,4 @@
-const CACHE = "spelling-v22";
+const CACHE = "spelling-v23";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "words.txt", "words2.txt", "words3.txt", "img/buddy1.webp", "img/buddy2.webp"];
 
 self.addEventListener("install", e => {
@@ -21,8 +21,10 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put("index.html", c)); return r; })
-      .catch(() => caches.match("index.html")));
+    const p = new URL(req.url).pathname, other = /\/[^\/]+\.html$/.test(p) && !p.endsWith("/index.html");
+    const key = other ? p.split("/").pop() : "index.html";
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); if (r.ok) caches.open(CACHE).then(x => x.put(key, c)); return r; })
+      .catch(() => caches.match(key).then(h => h || caches.match("index.html"))));
     return;
   }
   // Everything else (icons, fonts): use the saved copy, fetch and save it the first time.
