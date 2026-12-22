@@ -380,31 +380,32 @@ function start(m){
 function next(){
   if(!queue.length)return finish();
   cur=queue.shift();hintLv=0;answered=false;tries=0;
+  const quiet=SET==="3",exq=quiet&&cur[2]?blankEx(cur[2],cur[0]):"";
   page.innerHTML=`
-  <div class="top"><span>${done+1} / ${total}</span><span class="clock" id="clock" aria-label="Timer">0.0s</span><button id="tgl" style="min-height:36px;padding:0 12px;font-size:14px">${showMean?"Hide meaning":"Show meaning"}</button></div>
+  <div class="top"><span>${done+1} / ${total}</span><span class="clock" id="clock" aria-label="Timer">0.0s</span>${quiet?"":`<button id="tgl" style="min-height:36px;padding:0 12px;font-size:14px">${showMean?"Hide meaning":"Show meaning"}</button>`}</div>
   <div class="bar"><i style="width:${done/total*100}%"></i></div>
-  <div class="say">
-    <button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-    <button id="slow">Say it slowly</button>
+  <div class="say"${quiet?' style="justify-content:flex-start"':""}>
+    ${quiet?"":`<button class="big" id="play" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    <button id="slow">Say it slowly</button>`}
     <button id="hint">Hint</button>
   </div>
-  <div class="mean ${showMean?"":"hide"}" id="mean">${esc(cur[1])}</div>
+  <div class="mean ${showMean||quiet?"":"hide"}" id="mean">${esc(cur[1])}</div>${exq?`<div class="mean" style="font-style:italic;font-size:.9em;opacity:.85">${exq}</div>`:""}
   <div class="hint" id="hintTxt"></div>
   <form id="f" autocomplete="off">
     <input id="ans" aria-label="Type the spelling" placeholder="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
     <div class="row"><button class="main" id="go" type="submit">Check</button><button type="button" id="skip">I don't know</button></div>
   </form>
   <div class="fb" id="fb"></div>`;
-  $("play").onclick=()=>speak(.95);
-  $("slow").onclick=()=>speak(.7);
+  if(!quiet){$("play").onclick=()=>speak(.95);$("slow").onclick=()=>speak(.7)}
   $("hint").onclick=hint;
-  $("tgl").onclick=()=>{showMean=!showMean;$("mean").classList.toggle("hide",!showMean);$("tgl").textContent=showMean?"Hide meaning":"Show meaning"};
+  if(!quiet)$("tgl").onclick=()=>{showMean=!showMean;$("mean").classList.toggle("hide",!showMean);$("tgl").textContent=showMean?"Hide meaning":"Show meaning"};
   $("skip").onclick=()=>{if(answered)return;tries=2;check(true)};
   $("f").onsubmit=e=>{e.preventDefault();answered?next():check(false)};
   $("ans").focus();
   startClock();
-  setTimeout(()=>speak(.95),250);
+  if(!quiet)setTimeout(()=>speak(.95),250);
 }
+function blankEx(t,w){const b=w.toLowerCase().replace(/(e|y)$/,"");const re=new RegExp("\\b"+b.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"\\s+")+"\\w*","ig");return esc(t).replace(re,"_____")}
 
 function hint(){
   hintLv=Math.min(hintLv+1,3);
@@ -440,7 +441,7 @@ function check(giveUp){
   tries++;
   if(tries===1&&!giveUp){
     fb.innerHTML=`<div class="bad">So close! Try one more time.</div>`;
-    $("ans").select();speak(.8);return;
+    $("ans").select();if(SET!=="3")speak(.8);return;
   }
   answered=true;stopClock();bad++;streak=0;score();
   if(!missed.includes(w))missed.push(w);
