@@ -268,9 +268,10 @@ border-bottom:3px solid var(--ink);padding:6px 2px;margin:10px 0 14px;border-rad
   </div>
   <p class="sub" id="sub">Listen, read the meaning, and spell the word. The clock is running, so try to be fast! Words you miss will come back at the end.</p>
   <div class="sets" id="sets" role="group" aria-label="Word list">
-    <button data-s="1">Spelling 4930</button>
+    <button data-s="1"><span class="lg">Spelling </span>4930</button>
     <button data-s="2"><span class="lg">Spelling 2 · </span>School<span class="lg"> words</span></button>
     <button data-s="3"><span class="lg">Spelling 3 · </span>Review<span class="lg"> test</span></button>
+    <button data-s="4"><span class="lg">Spelling 4 · </span>Intensive</button>
   </div>
   <div class="tabs" id="tabs" role="tablist">
     <button role="tab" data-t="cards" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg><span>Cards</span></button>
@@ -303,7 +304,7 @@ let WORDS=[["architecture","the art of designing buildings"],["burglar","a perso
 let SKIP_PRACTICE=["architecture","burglar","defeat","develop","priceless","scattered","suspicious","treaty","achievement","excitedly"];
 let PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0]));
 let SET="1";
-const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 4930"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"},"3":{W:[],S:[],file:"words3.txt",name:"Spelling 3"}};
+const LISTS={"1":{W:WORDS,S:SKIP_PRACTICE,file:"words.txt",name:"Spelling 4930"},"2":{W:[],S:[],file:"words2.txt",name:"Spelling 2"},"3":{W:[],S:[],file:"words3.txt",name:"Spelling 3"},"4":{W:[],S:[],file:"words4.txt",name:"Spelling 4 · Intensive"}};
 const K=k=>SET==="1"?k:k+"_"+SET;
 function useWords(){const L=LISTS[SET];WORDS=L.W;SKIP_PRACTICE=L.S;const kn=store.get(K("spell_known"),[]);PWORDS=WORDS.filter(w=>!SKIP_PRACTICE.includes(w[0])&&!kn.includes(w[0]));if(!PWORDS.length&&!WORDS.every(w=>kn.includes(w[0])))PWORDS=WORDS.filter(w=>!kn.includes(w[0]))}
 const DISP={"m.d. degree":"M.D. degree"};const D=w=>DISP[w]||w;
@@ -1137,7 +1138,7 @@ updateMissBtn();
 function ready(){page.innerHTML=`<div class="end"><h2>Ready?</h2><p>Tap the speaker button to hear the word.<br>No sound? Turn off silent mode.<br>If the voice sounds robotic, pick another one in the Voice menu.</p><div class="row"><button class="main" id="begin">Start</button></div></div>`;
 $("begin").onclick=()=>start(mode);}
 SET=store.get("spell_set","1");if(!LISTS[SET])SET="1";useWords();ready();applyCounts();updateMissBtn();
-for(const k of ["1","2","3"])fetch(LISTS[k].file,{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+for(const k of ["1","2","3","4"])fetch(LISTS[k].file,{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
   const [W,S]=parseWords(t);if(W.length<1)return;
   LISTS[k].W=W;LISTS[k].S=S;if(k===SET){useWords();applyCounts();updateMissBtn();if(tab==="cards"&&!$("fc"))cready()}
 }).catch(()=>{});
