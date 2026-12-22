@@ -352,6 +352,7 @@ if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 $("voice").addEventListener("change",e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set("spell_voice",voice?voice.name:"");if(cur)speak(.95);else{const u=new SpeechSynthesisUtterance("Hello! Let's practice spelling.");u.lang="en-US";if(voice)u.voice=voice;try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}});
 function speak(rate){
   if(!cur)return;
+  if(tab==="test"&&SET==="3")return; // Review set: never say the answer in Test
   try{
     if(!("speechSynthesis" in window))throw 0;
     speechSynthesis.cancel();
